@@ -508,6 +508,48 @@ class TestSwitchUI(unittest.TestCase):
             en_srv.server_close()
             t.join(timeout=2)
 
+    def test_rollback_lists_and_restores_skill_and_mcp_backups(self) -> None:
+        code, _ = self._req("POST", "/api/skills/profiles/activate", {"name": "gamedev-code"})
+        self.assertEqual(code, 200)
+
+        code, state = self._req("GET", "/api/state")
+        self.assertEqual(code, 200)
+        skill_backups = state["skills"]["backups"]
+        self.assertGreaterEqual(len(skill_backups), 1)
+        latest_skill_snap = skill_backups[0]
+        self.assertIn("blender-core", latest_skill_snap["activeSkills"])
+
+        code, res = self._req("POST", "/api/skills/backups/restore", {"id": latest_skill_snap["id"]})
+        self.assertEqual(code, 200)
+        self.assertIn("blender-core", res["activation"]["activated"])
+        self.assertGreaterEqual(len(res["state"]["skills"]["backups"]), 2)
+
+        raw_cfg = json.loads(self.store.mcp_active_config.read_text(encoding="utf-8"))
+        raw_cfg["globalShortcut"] = "Ctrl+K"
+        self.store.mcp_active_config.write_text(json.dumps(raw_cfg), encoding="utf-8")
+
+        code, _ = self._req("POST", "/api/mcp/profiles/activate", {"name": "minimal"})
+        self.assertEqual(code, 200)
+
+        code, state = self._req("GET", "/api/state")
+        self.assertEqual(code, 200)
+        mcp_backups = state["mcp"]["backups"]
+        self.assertGreaterEqual(len(mcp_backups), 1)
+        self.assertNotIn("exampleSecretTokenValue", json.dumps(mcp_backups))
+        latest_mcp_snap = mcp_backups[0]
+        self.assertIn("blender", latest_mcp_snap["servers"])
+
+        code, mres = self._req("POST", "/api/mcp/backups/restore", {"id": latest_mcp_snap["id"]})
+        self.assertEqual(code, 200)
+        self.assertIn("blender", mres["state"]["mcp"]["activeServers"])
+        after_cfg = json.loads(self.store.mcp_active_config.read_text(encoding="utf-8"))
+        self.assertEqual(after_cfg.get("globalShortcut"), "Ctrl+K")
+
+        bad_sk, _ = self._req("POST", "/api/skills/backups/restore", {"id": "../evil.json"})
+        self.assertEqual(bad_sk, 400)
+        bad_mc, _ = self._req("POST", "/api/mcp/backups/restore", {"id": "../evil.json"})
+        self.assertEqual(bad_mc, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,8 @@ from .i18n import (
 )
 
 NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$")
+SKILL_BACKUP_RE = re.compile(r"^snapshot_[0-9_]+\.json$")
+MCP_BACKUP_RE = re.compile(r"^mcp_config_[0-9_]+\.json$")
 INSTANT_PROFILE_ID = "__instant__"
 SECRET_KEY_HINTS = ("token", "key", "secret", "password", "passwd", "auth", "credential", "pat")
 SECRET_VALUE_PREFIXES = ("ghp_", "github_pat_", "sk-", "aiza", "xox")
@@ -238,6 +240,20 @@ def _write_json(path: Path, data: Any) -> None:
 
 def _timestamp_slug() -> str:
     return datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+
+
+def _parse_backup_timestamp(path: Path, prefix: str) -> str:
+    stem = path.stem
+    raw = stem[len(prefix) :] if stem.startswith(prefix) else ""
+    for fmt in ("%Y%m%d_%H%M%S_%f", "%Y%m%d_%H%M%S"):
+        try:
+            return datetime.strptime(raw, fmt).isoformat(timespec="seconds")
+        except ValueError:
+            continue
+    try:
+        return datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec="seconds")
+    except OSError:
+        return ""
 
 
 def _extract_yaml_field(fm: str, key: str) -> str:
@@ -596,6 +612,7 @@ class SwitchStore:
             "categories": CATEGORY_TRANSLATIONS,
             "skills": skills,
             "profiles": profiles,
+            "backups": self.list_skill_backups(),
         }
 
     def _locate_skill_dir(self, skill_id: str) -> tuple[Path, str]:
@@ -808,6 +825,44 @@ class SwitchStore:
     def apply_instant_skills(self, skills: list[str]) -> dict[str, Any]:
         return self._apply_skill_set(skills, INSTANT_PROFILE_ID)
 
+    def list_skill_backups(self) -> list[dict[str, Any]]:
+        if not self.skills_backups_dir.exists():
+            return []
+        items: list[dict[str, Any]] = []
+        for path in sorted(self.skills_backups_dir.glob("snapshot_*.json"), reverse=True):
+            data = _read_json(path, None)
+            if not isinstance(data, dict):
+                continue
+            active_skills = data.get("active_skills", [])
+            if not isinstance(active_skills, list):
+                active_skills = []
+            ts = str(data.get("timestamp", "")).strip() or _parse_backup_timestamp(path, "snapshot_")
+            items.append(
+                {
+                    "id": path.name,
+                    "timestamp": ts[:19].replace("T", " "),
+                    "reason": str(data.get("reason", "")),
+                    "previousProfile": str(data.get("previous_profile", "")),
+                    "activeSkills": [str(s) for s in active_skills],
+                    "count": len(active_skills),
+                }
+            )
+        return items[:MAX_BACKUPS]
+
+    def restore_skill_backup(self, backup_id: str) -> dict[str, Any]:
+        clean_id = (backup_id or "").strip()
+        if not SKILL_BACKUP_RE.match(clean_id):
+            raise ValueError("Geçersiz yedek kimliği / Invalid backup id.")
+        path = self.skills_backups_dir / clean_id
+        if not path.exists():
+            raise FileNotFoundError(f"Yedek bulunamadı: {clean_id}")
+        data = _read_json(path, None)
+        if not isinstance(data, dict) or not isinstance(data.get("active_skills"), list):
+            raise ValueError("Yedek dosyası geçersiz.")
+        prev = str(data.get("previous_profile", "")).strip()
+        profile_id = prev if prev and (prev == INSTANT_PROFILE_ID or (self.skills_profiles_dir / f"{prev}.json").exists()) else INSTANT_PROFILE_ID
+        return self._apply_skill_set([str(s) for s in data["active_skills"]], profile_id)
+
     def _ensure_mcp_dirs(self) -> None:
         self.mcp_config_dir.mkdir(parents=True, exist_ok=True)
         self.mcp_profiles_dir.mkdir(parents=True, exist_ok=True)
@@ -921,6 +976,7 @@ class SwitchStore:
             "configWarning": config_warning,
             "servers": servers_list,
             "profiles": profiles,
+            "backups": self.list_mcp_backups(),
         }
 
     def get_mcp_server_detail(self, name: str) -> dict[str, Any]:
@@ -974,6 +1030,38 @@ class SwitchStore:
         library = self._load_mcp_library()
         selected = {sname: library[sname] for sname in server_names if sname in library}
         return self._apply_mcp_servers(selected, INSTANT_PROFILE_ID)
+
+    def list_mcp_backups(self) -> list[dict[str, Any]]:
+        if not self.mcp_backups_dir.exists():
+            return []
+        items: list[dict[str, Any]] = []
+        for path in sorted(self.mcp_backups_dir.glob("mcp_config_*.json"), reverse=True):
+            data = _read_json(path, None)
+            if not isinstance(data, dict) or not isinstance(data.get("mcpServers"), dict):
+                continue
+            servers = sorted(str(k) for k in data["mcpServers"].keys())
+            ts = _parse_backup_timestamp(path, "mcp_config_")
+            items.append(
+                {
+                    "id": path.name,
+                    "timestamp": ts[:19].replace("T", " "),
+                    "servers": servers,
+                    "count": len(servers),
+                }
+            )
+        return items[:MAX_BACKUPS]
+
+    def restore_mcp_backup(self, backup_id: str) -> dict[str, Any]:
+        clean_id = (backup_id or "").strip()
+        if not MCP_BACKUP_RE.match(clean_id):
+            raise ValueError("Geçersiz MCP yedek kimliği / Invalid MCP backup id.")
+        path = self.mcp_backups_dir / clean_id
+        if not path.exists():
+            raise FileNotFoundError(f"MCP yedeği bulunamadı: {clean_id}")
+        data = _read_json(path, None)
+        if not isinstance(data, dict) or not isinstance(data.get("mcpServers"), dict):
+            raise ValueError("MCP yedek dosyası geçersiz.")
+        return self._apply_mcp_servers(data["mcpServers"], INSTANT_PROFILE_ID)
 
     def save_mcp_server(self, name: str, config: dict[str, Any]) -> dict[str, Any]:
         self._ensure_mcp_dirs()

@@ -879,9 +879,18 @@
         serverCountUnit: 'sunucu',
         emptyConfig: '(yapılandırma boş)',
         libPacksTab: 'Paketler',
+        libBackupsTab: 'Yedekler',
         libMcpHeader: 'MCP Kütüphanesi',
         libSkillHeader: 'Skill Kütüphanesi',
         libPacksHeader: 'Hazır Skill Paketleri',
+        libBackupsHeader: 'Geri Alma Geçmişi',
+        backupsIntro: 'Son 10 skill ve MCP geçiş yedeğini tek tıkla geri yükleyebilirsin. Geri yükleme öncesi mevcut durum da yedeklenir.',
+        skillBackupsTitle: 'Skill Geçiş Yedekleri',
+        mcpBackupsTitle: 'MCP Yapılandırma Yedekleri',
+        restoreBtn: 'Geri Al',
+        noBackupsYet: 'Henüz kaydedilmiş yedek yok.',
+        confirmRestoreBackup: 'yedeğini geri yüklemek istediğine emin misin?',
+        restoredMsg: 'geri yüklendi.',
         addServerBtn: '+ Sunucu Ekle',
         searchServer: 'Sunucu ara...',
         searchSkill: 'Skill ara...',
@@ -998,9 +1007,18 @@
         serverCountUnit: 'servers',
         emptyConfig: '(empty config)',
         libPacksTab: 'Packs',
+        libBackupsTab: 'Backups',
         libMcpHeader: 'MCP Library',
         libSkillHeader: 'Skill Library',
         libPacksHeader: 'Curated Skill Packs',
+        libBackupsHeader: 'Rollback History',
+        backupsIntro: 'Restore any of the last 10 skill or MCP transition snapshots in one click. Your current state is also backed up before restoring.',
+        skillBackupsTitle: 'Skill Snapshots',
+        mcpBackupsTitle: 'MCP Config Snapshots',
+        restoreBtn: 'Restore',
+        noBackupsYet: 'No snapshots recorded yet.',
+        confirmRestoreBackup: '— restore this snapshot?',
+        restoredMsg: 'restored.',
         addServerBtn: '+ Add Server',
         searchServer: 'Search server...',
         searchSkill: 'Search skill...',
@@ -1726,6 +1744,35 @@
       }
     }
 
+    async function restoreSkillBackup(backupId) {
+      if (!confirm(`'${backupId}' ${t('confirmRestoreBackup')}`)) return;
+      try {
+        const res = await api('/api/skills/backups/restore', {
+          method: 'POST',
+          body: JSON.stringify({ id: backupId }),
+        });
+        applyState(res.state, true);
+        const a = res.activation;
+        toast(`'${backupId}' ${t('restoredMsg')} (+${a.activated.length} / -${a.vaulted.length})`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function restoreMcpBackup(backupId) {
+      if (!confirm(`'${backupId}' ${t('confirmRestoreBackup')}`)) return;
+      try {
+        const res = await api('/api/mcp/backups/restore', {
+          method: 'POST',
+          body: JSON.stringify({ id: backupId }),
+        });
+        applyState(res.state, true);
+        toast(`'${backupId}' ${t('restoredMsg')} (${res.activation.servers.length})`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
     function openModal(html) {
       document.getElementById('modal-content').innerHTML = html;
       document.getElementById('modal-backdrop').classList.add('open');
@@ -2376,10 +2423,13 @@
       const mc = ui.state.mcp;
       const sk = ui.state.skills;
       const packs = ui.state.packs || [];
+      const skillBackups = sk.backups || [];
+      const mcpBackups = mc.backups || [];
+      const totalBackups = skillBackups.length + mcpBackups.length;
       const sec = ui.libSection;
 
       sidebar.innerHTML = `
-        <div class="chips" style="display:grid; grid-template-columns:1fr 1fr 1fr;">
+        <div class="chips" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
           <button class="chip ${sec === 'mcp' ? 'active' : ''}" style="text-align:center; padding:5px 6px;" onclick="switchLibSection('mcp')">
             MCP (${mc.totalServers})
           </button>
@@ -2387,11 +2437,14 @@
             Skills (${sk.totalCount})
           </button>
           <button class="chip ${sec === 'packs' ? 'active' : ''}" style="text-align:center; padding:5px 6px;" onclick="switchLibSection('packs')">
-            ${esc(t('libPacksTab'))}
+            ${esc(t('libPacksTab'))} (${packs.length})
+          </button>
+          <button class="chip ${sec === 'backups' ? 'active' : ''}" style="text-align:center; padding:5px 6px;" onclick="switchLibSection('backups')">
+            ${esc(t('libBackupsTab'))} (${totalBackups})
           </button>
         </div>
 
-        ${sec !== 'packs' ? `
+        ${(sec === 'mcp' || sec === 'skills') ? `
           <div class="sidebar-head" style="margin-top:4px;">
             <span class="sidebar-title">${esc(sec === 'mcp' ? t('libMcpHeader') : t('libSkillHeader'))}</span>
             ${sec === 'mcp' ? `<button class="btn btn-sm btn-primary" onclick="openAddMcpServerModal()">${esc(t('addServerBtn'))}</button>` : ''}
@@ -2402,17 +2455,83 @@
             oninput="ui.libSearch = this.value; renderLibrarySidebarListOnly();" />
 
           <div class="profile-list" id="lib-item-list"></div>
-        ` : `
+        ` : (sec === 'packs' ? `
           <div class="sidebar-head" style="margin-top:4px;">
             <span class="sidebar-title">${esc(t('libPacksHeader'))} (${packs.length})</span>
           </div>
           <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">
             ${esc(t('packsIntro'))}
           </div>
-        `}
+        ` : `
+          <div class="sidebar-head" style="margin-top:4px;">
+            <span class="sidebar-title">${esc(t('libBackupsHeader'))} (${totalBackups})</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+            ${esc(t('backupsIntro'))}
+          </div>
+        `)}
       `;
 
-      if (sec !== 'packs') renderLibrarySidebarListOnly();
+      if (sec === 'mcp' || sec === 'skills') renderLibrarySidebarListOnly();
+
+      if (sec === 'backups') {
+        main.innerHTML = `
+          <section class="panel-header">
+            <h1 class="panel-title">${esc(t('libBackupsHeader'))}</h1>
+            <div style="font-size:13px; color:var(--text-muted);">${esc(t('backupsIntro'))}</div>
+          </section>
+
+          <section class="lib-editor">
+            <div class="panel-header-top">
+              <strong style="font-size:15px;">${esc(t('skillBackupsTitle'))} (${skillBackups.length})</strong>
+            </div>
+            ${skillBackups.length ? `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${skillBackups.map(b => `
+                  <div class="pack-card" style="padding:12px 14px;">
+                    <div class="panel-header-top">
+                      <div class="panel-title-wrap">
+                        <strong style="font-family:var(--mono); font-size:13px;">${esc(b.timestamp || b.id)}</strong>
+                        <span class="badge badge-accent">${b.count} skill</span>
+                        ${b.previousProfile ? `<span class="badge badge-muted">${esc(displayProfileLabel(b.previousProfile))}</span>` : ''}
+                      </div>
+                      <button class="btn btn-sm btn-primary" onclick="restoreSkillBackup('${escJs(b.id)}')">
+                        ${esc(t('restoreBtn'))}
+                      </button>
+                    </div>
+                    ${b.reason ? `<div style="font-size:12px; color:var(--text-muted); font-family:var(--mono);">${esc(b.reason)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="empty">${esc(t('noBackupsYet'))}</div>`}
+          </section>
+
+          <section class="lib-editor">
+            <div class="panel-header-top">
+              <strong style="font-size:15px;">${esc(t('mcpBackupsTitle'))} (${mcpBackups.length})</strong>
+            </div>
+            ${mcpBackups.length ? `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${mcpBackups.map(b => `
+                  <div class="pack-card" style="padding:12px 14px;">
+                    <div class="panel-header-top">
+                      <div class="panel-title-wrap">
+                        <strong style="font-family:var(--mono); font-size:13px;">${esc(b.timestamp || b.id)}</strong>
+                        <span class="badge badge-sky">${b.count} ${esc(t('serverCountUnit'))}</span>
+                      </div>
+                      <button class="btn btn-sm btn-primary" onclick="restoreMcpBackup('${escJs(b.id)}')">
+                        ${esc(t('restoreBtn'))}
+                      </button>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); font-family:var(--mono);">${esc(b.servers.join(', ') || t('none'))}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="empty">${esc(t('noBackupsYet'))}</div>`}
+          </section>
+        `;
+        return;
+      }
 
       if (sec === 'packs') {
         main.innerHTML = `

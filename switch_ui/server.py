@@ -198,6 +198,14 @@ def make_handler(store: SwitchStore, edition: str = DEFAULT_EDITION) -> type[Bas
                         {"ok": True, "activation": res, "state": self._full_state()},
                     )
 
+                elif path == "/api/skills/backups/restore":
+                    backup_id = str(body.get("id", ""))
+                    res = store.restore_skill_backup(backup_id)
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"ok": True, "activation": res, "state": self._full_state()},
+                    )
+
                 elif path == "/api/mcp/profiles":
                     name = str(body.get("name", ""))
                     servers = body.get("servers", [])
@@ -225,6 +233,14 @@ def make_handler(store: SwitchStore, edition: str = DEFAULT_EDITION) -> type[Bas
                     if not isinstance(servers, list):
                         raise ValueError("Expected 'servers' list.")
                     res = store.apply_instant_mcp([str(s) for s in servers])
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"ok": True, "activation": res, "state": self._full_state()},
+                    )
+
+                elif path == "/api/mcp/backups/restore":
+                    backup_id = str(body.get("id", ""))
+                    res = store.restore_mcp_backup(backup_id)
                     self._send_json(
                         HTTPStatus.OK,
                         {"ok": True, "activation": res, "state": self._full_state()},
