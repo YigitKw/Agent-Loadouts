@@ -610,6 +610,48 @@ class TestSwitchUI(unittest.TestCase):
         self.assertEqual(res["stepsRun"], 2)
         self.assertEqual(recorded, [["pip", "install", "graphifyy"], ["graphify", "install"]])
 
+    def test_mcp_multi_client_sync_targets_and_preservation(self) -> None:
+        cursor_cfg = self.home / ".cursor" / "mcp.json"
+        cursor_cfg.parent.mkdir(parents=True, exist_ok=True)
+        cursor_cfg.write_text(json.dumps({"theme": "dark", "mcpServers": {}}), encoding="utf-8")
+
+        codex_cfg = self.home / ".codex" / "mcp.json"
+        codex_cfg.parent.mkdir(parents=True, exist_ok=True)
+        codex_cfg.write_text("{invalid json", encoding="utf-8")
+
+        bad_code, _ = self._req("POST", "/api/mcp/targets", {"targets": ["unknown-client"]})
+        self.assertEqual(bad_code, 400)
+
+        code, res = self._req(
+            "POST",
+            "/api/mcp/targets",
+            {"targets": ["cursor", "claude", "opencode", "codex", "windsurf"]},
+        )
+        self.assertEqual(code, 200)
+        self.assertIn("gemini", res["targets"])
+        self.assertIn("cursor", res["targets"])
+
+        act_code, act_res = self._req("POST", "/api/mcp/profiles/activate", {"name": "gamedev-3d"})
+        self.assertEqual(act_code, 200)
+
+        cursor_data = json.loads(cursor_cfg.read_text(encoding="utf-8"))
+        self.assertEqual(cursor_data.get("theme"), "dark")
+        self.assertIn("blender", cursor_data["mcpServers"])
+
+        opencode_data = json.loads((self.home / ".opencode" / "mcp.json").read_text(encoding="utf-8"))
+        self.assertIn("context7", opencode_data["mcpServers"])
+
+        windsurf_data = json.loads(
+            (self.home / ".codeium" / "windsurf" / "mcp_config.json").read_text(encoding="utf-8")
+        )
+        self.assertIn("blender", windsurf_data["mcpServers"])
+
+        self.assertEqual(codex_cfg.read_text(encoding="utf-8"), "{invalid json")
+        synced_by_id = {item["id"]: item for item in act_res["activation"]["syncedTargets"]}
+        self.assertFalse(synced_by_id["codex"]["ok"])
+        self.assertTrue(synced_by_id["cursor"]["ok"])
+        self.assertTrue(synced_by_id["claude"]["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

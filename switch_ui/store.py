@@ -27,6 +27,14 @@ SECRET_KEY_HINTS = ("token", "key", "secret", "password", "passwd", "auth", "cre
 SECRET_VALUE_PREFIXES = ("ghp_", "github_pat_", "sk-", "aiza", "xox")
 MAX_BACKUPS = 10
 PACKS_FILE = Path(__file__).resolve().parent / "packs.json"
+MCP_CLIENT_LABELS: dict[str, str] = {
+    "gemini": "Gemini / Antigravity",
+    "cursor": "Cursor",
+    "claude": "Claude Desktop",
+    "opencode": "OpenCode",
+    "codex": "Codex",
+    "windsurf": "Windsurf",
+}
 
 PRESET_SKILL_LISTS: dict[str, list[str]] = {
     "gamedev-3d": [
@@ -462,6 +470,7 @@ class SwitchStore:
             or Path.home()
         )
         self.base_dir = Path(base)
+        self._explicit_home = home_dir is not None
 
         custom_skills = os.environ.get("SWITCH_UI_SKILLS_DIR") if home_dir is None else None
         custom_mcp = os.environ.get("SWITCH_UI_MCP_CONFIG") if home_dir is None else None
@@ -482,6 +491,7 @@ class SwitchStore:
         )
         self.mcp_current_file = self.mcp_config_dir / "current_profile.txt"
         self.mcp_library_file = self.mcp_profiles_dir / "library.json"
+        self.mcp_targets_file = self.mcp_config_dir / "active_targets.json"
         self.mcp_backups_dir = self.mcp_profiles_dir / "backups"
 
     def ensure_initialized(self) -> dict[str, bool]:
@@ -983,14 +993,111 @@ class SwitchStore:
         payload["mcpServers"] = servers
         _write_json(self.mcp_active_config, payload)
 
+    def _mcp_client_registry(self) -> dict[str, Path]:
+        if sys.platform == "win32":
+            if self._explicit_home:
+                appdata = self.base_dir / "AppData" / "Roaming"
+            else:
+                appdata_env = os.environ.get("MCP_SWITCH_APPDATA") or os.environ.get("APPDATA")
+                appdata = Path(appdata_env) if appdata_env else (self.base_dir / "AppData" / "Roaming")
+            claude_path = appdata / "Claude" / "claude_desktop_config.json"
+        elif sys.platform == "darwin":
+            claude_path = self.base_dir / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
+        else:
+            claude_path = self.base_dir / ".config" / "Claude" / "claude_desktop_config.json"
+        return {
+            "gemini": self.mcp_active_config,
+            "cursor": self.base_dir / ".cursor" / "mcp.json",
+            "claude": claude_path,
+            "opencode": self.base_dir / ".opencode" / "mcp.json",
+            "codex": self.base_dir / ".codex" / "mcp.json",
+            "windsurf": self.base_dir / ".codeium" / "windsurf" / "mcp_config.json",
+        }
+
+    def _enabled_mcp_target_ids(self) -> list[str]:
+        raw = _read_json(self.mcp_targets_file, ["gemini"])
+        if not isinstance(raw, list):
+            return ["gemini"]
+        result = ["gemini"]
+        for item in raw:
+            cid = str(item).strip().lower()
+            if cid in MCP_CLIENT_LABELS and cid not in result:
+                result.append(cid)
+        return result
+
+    def get_mcp_sync_targets(self) -> list[dict[str, Any]]:
+        registry = self._mcp_client_registry()
+        enabled = set(self._enabled_mcp_target_ids())
+        items: list[dict[str, Any]] = []
+        for cid, label in MCP_CLIENT_LABELS.items():
+            path = registry[cid]
+            items.append(
+                {
+                    "id": cid,
+                    "label": label,
+                    "path": str(path),
+                    "detected": path.exists() or path.parent.exists(),
+                    "enabled": cid == "gemini" or cid in enabled,
+                    "primary": cid == "gemini",
+                }
+            )
+        return items
+
+    def save_mcp_sync_targets(self, targets: list[str]) -> list[str]:
+        self._ensure_mcp_dirs()
+        cleaned = ["gemini"]
+        for item in targets:
+            cid = str(item).strip().lower()
+            if not cid:
+                continue
+            if cid not in MCP_CLIENT_LABELS:
+                raise ValueError(f"Geçersiz hedef istemci / Invalid target client: {cid}")
+            if cid not in cleaned:
+                cleaned.append(cid)
+        _write_json(self.mcp_targets_file, cleaned)
+        return cleaned
+
+    def _sync_mcp_to_other_targets(self, servers: dict[str, Any]) -> list[dict[str, Any]]:
+        registry = self._mcp_client_registry()
+        results: list[dict[str, Any]] = []
+        for cid in self._enabled_mcp_target_ids():
+            if cid == "gemini":
+                continue
+            path = registry[cid]
+            existing, err = _read_json_checked(path)
+            if err:
+                results.append({"id": cid, "ok": False, "error": err})
+                continue
+            if existing is not None and not isinstance(existing, dict):
+                results.append({"id": cid, "ok": False, "error": f"{path.name}: expected JSON object"})
+                continue
+            if path.exists():
+                try:
+                    shutil.copy2(path, self.mcp_backups_dir / f"client_{cid}_{_timestamp_slug()}.json")
+                    client_baks = sorted(self.mcp_backups_dir.glob(f"client_{cid}_*.json"))
+                    for old in client_baks[:-MAX_BACKUPS]:
+                        old.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            payload = dict(existing) if isinstance(existing, dict) else {}
+            payload["mcpServers"] = servers
+            try:
+                _write_json(path, payload)
+                results.append({"id": cid, "ok": True})
+            except OSError as exc:
+                results.append({"id": cid, "ok": False, "error": str(exc)})
+        return results
+
     def _apply_mcp_servers(self, servers: dict[str, Any], profile_id: str) -> dict[str, Any]:
         self._ensure_mcp_dirs()
         self._backup_mcp_config()
         self._write_active_mcp_servers(servers)
         self.mcp_current_file.write_text(profile_id, encoding="utf-8")
+        synced = self._sync_mcp_to_other_targets(servers)
         return {
             "profile": profile_id,
             "servers": sorted(servers.keys(), key=str.lower),
+            "syncedTargets": synced,
         }
 
     def get_mcp_state(self) -> dict[str, Any]:
@@ -1065,6 +1172,7 @@ class SwitchStore:
             "servers": servers_list,
             "profiles": profiles,
             "backups": self.list_mcp_backups(),
+            "targets": self.get_mcp_sync_targets(),
         }
 
     def get_mcp_server_detail(self, name: str) -> dict[str, Any]:

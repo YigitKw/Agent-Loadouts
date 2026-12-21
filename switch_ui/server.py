@@ -274,6 +274,16 @@ def make_handler(store: SwitchStore, edition: str = DEFAULT_EDITION) -> type[Bas
                         {"ok": True, "saved": saved, "state": self._full_state()},
                     )
 
+                elif path == "/api/mcp/targets":
+                    targets = body.get("targets", [])
+                    if not isinstance(targets, list):
+                        raise ValueError("Expected 'targets' list.")
+                    saved = store.save_mcp_sync_targets([str(t) for t in targets])
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"ok": True, "targets": saved, "state": self._full_state()},
+                    )
+
                 else:
                     self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
 
