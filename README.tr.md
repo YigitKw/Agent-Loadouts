@@ -1,29 +1,29 @@
-# Switch UI
+# Agent Loadouts
 
 [English](README.md) | **Türkçe**
 
-Switch UI, AI Agent Skill ve MCP sunucu profillerini yönetmek için geliştirilmiş yerel bir web panelidir (`127.0.0.1:8765`). Yalnızca Python 3.10+ standart kütüphanesiyle sıfır dış bağımlılıkla çevrimdışı çalışır; Antigravity, Gemini CLI, `skill-switch` ve `mcp-switch` ile uyumludur.
+Agent Loadouts, AI Agent Skill ve MCP sunucu profillerini yönetmek için geliştirilmiş yerel bir web panelidir (`127.0.0.1:8765`). Yalnızca Python 3.10+ standart kütüphanesiyle sıfır dış bağımlılıkla çevrimdışı çalışır; Antigravity, Gemini CLI, `skill-switch` ve `mcp-switch` ile uyumludur.
 
 ## Hızlı Başlangıç
 
 ### Hazır Sürüm Paketi İndirin
 
-- [Switch UI v1.1.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-tr-v1.1.0.zip)
-- [Switch UI v1.1.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-en-v1.1.0.zip)
+- [Agent Loadouts v1.1.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-tr-v1.1.0.zip)
+- [Agent Loadouts v1.1.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-en-v1.1.0.zip)
 
 ### Yapay Zeka Ajanı ile Kurulum
 
 Bu depoyu indirin veya klonlayın; Antigravity, Claude Code, Cursor veya Codex içinde açıp şu komutu verin:
 
-> `AGENTS.md` dosyasını oku, Switch UI'ı bilgisayarıma kur ve `switch-ui --doctor` ile doğrula.
+> `AGENTS.md` dosyasını oku, Agent Loadouts'u bilgisayarıma kur ve `agent-loadouts --doctor` ile doğrula.
 
 ### Terminalden Kurulum
 
 ```bash
-git clone https://github.com/YigitKw/switch-ui.git
-cd switch-ui
+git clone https://github.com/YigitKw/Agent-Loadouts.git
+cd Agent-Loadouts
 python -m pip install --no-deps --no-build-isolation -e .
-switch-ui
+agent-loadouts
 ```
 
 İzole kurulum için `pipx install .` veya `uv tool install .` komutlarını da kullanabilirsiniz. Windows'ta `Launch-SwitchUI.bat` (saf İngilizce sürüm için `Launch-SwitchUI-EN.bat`) dosyasına çift tıklayarak, macOS ve Linux'ta `./launch-switch-ui.sh` betiğiyle başlatabilirsiniz.
@@ -31,20 +31,20 @@ switch-ui
 ### Komut Satırı Seçenekleri
 
 ```bash
-switch-ui                 # 127.0.0.1:8765 üzerinde başlatır ve tarayıcıyı açar
-switch-ui-tr              # Türkçe arayüz + TR/EN terim geçişiyle başlatır
-switch-ui-en              # Saf İngilizce modda başlatır (TR kontrollerini gizler)
-switch-ui --port 9000     # Farklı bir yerel port kullanır
-switch-ui --no-open       # Tarayıcı açmadan yalnızca sunucuyu başlatır
-switch-ui --doctor        # Başlangıç profillerini hazırlar ve JSON durum raporu basar
-switch-ui --list-packs    # Hazır açık kaynak skill paketlerini JSON olarak listeler
+agent-loadouts                 # 127.0.0.1:8765 üzerinde başlatır ve tarayıcıyı açar
+agent-loadouts-tr              # Türkçe arayüz + TR/EN terim geçişiyle başlatır
+agent-loadouts-en              # Saf İngilizce modda başlatır (TR kontrollerini gizler)
+agent-loadouts --port 9000     # Farklı bir yerel port kullanır
+agent-loadouts --no-open       # Tarayıcı açmadan yalnızca sunucuyu başlatır
+agent-loadouts --doctor        # Başlangıç profillerini hazırlar ve JSON durum raporu basar
+agent-loadouts --list-packs    # Hazır açık kaynak skill paketlerini JSON olarak listeler
 ```
 
 ## Kullanım
 
 ### İlk Çalıştırma ve Otomatik Tanıma
 
-Yeni bir bilgisayarda `switch-ui` veya `switch-ui --doctor` çalıştırıldığında mevcut skill klasörünüz ve `mcp_config.json` dosyanız taranır. Aktif kurulumunuzu bozmadan başlangıç profilleri (`default`, `all` ve `minimal`) oluşturulur. `mcp_config.json` içinde geçersiz JSON varsa Switch UI dosyaya dokunmaz ve arayüzde uyarı bandı gösterir.
+Yeni bir bilgisayarda `agent-loadouts` veya `agent-loadouts --doctor` çalıştırıldığında mevcut skill klasörünüz ve `mcp_config.json` dosyanız taranır. Aktif kurulumunuzu bozmadan başlangıç profilleri (`default`, `all` ve `minimal`) oluşturulur. `mcp_config.json` içinde geçersiz JSON varsa Agent Loadouts dosyaya dokunmaz ve arayüzde uyarı bandı gösterir.
 
 ### Skills ve MCP Sekmeleri
 
@@ -53,7 +53,7 @@ Yeni bir bilgisayarda `switch-ui` veya `switch-ui --doctor` çalıştırıldığ
 - **Geçici Profil:** Hem Skills hem MCP sol menüsünün en üstündeki sabit geçici profil alanıyla kalıcı profil dosyası oluşturmadan anlık kombinasyonları doğrudan diske uygulayabilirsiniz. Dilerseniz bu seçimi tek tıkla yeni bir kalıcı profile dönüştürebilirsiniz.
 - **Profil birleştirme ve projeye bağlama:** Skills sol menüsündeki **Birleştir** özelliğiyle iki veya daha fazla kayıtlı profili tek profilde toplayabilir, **Projeye Bağla** butonuyla global klasörü değiştirmeden seçili profili hedef proje dizinine `.agents/skills.json` (`include_only`) olarak aktarabilirsiniz.
 - **Çoklu istemci MCP eşitleme:** MCP sekmesindeki hedef istemci çubuğundan Cursor, Claude Desktop, OpenCode, Codex ve Windsurf istemcilerini seçebilirsiniz. Profil aktif edildiğinde, geçici profil uygulandığında veya yedek geri yüklendiğinde tüm seçili istemcilerin `mcpServers` alanı diğer ayarları korunarak otomatik güncellenir.
-- **Sürümler ve temalar:** Koyu ve Beyaz mod seçimi `localStorage` içinde saklanır. Türkçe sürümde sağ detay paneli içinde teknik terimleri kontrol etmek için bağımsız `TR | EN` geçişi yer alır. İngilizce sürüm (`--edition en` veya `switch-ui-en`) yalnızca İngilizce kontroller içerir.
+- **Sürümler ve temalar:** Koyu ve Beyaz mod seçimi `localStorage` içinde saklanır. Türkçe sürümde sağ detay paneli içinde teknik terimleri kontrol etmek için bağımsız `TR | EN` geçişi yer alır. İngilizce sürüm (`--edition en` veya `agent-loadouts-en`) yalnızca İngilizce kontroller içerir.
 
 ### Kütüphane, Hazır Paketler ve Yedekler Sekmesi
 
@@ -66,7 +66,7 @@ Silme ve ham dosya düzenleme işlemleri profil ekranlarından kaldırılıp **K
 
 ### Özel Dizinler
 
-Switch UI varsayılan olarak `~/.gemini/config/skills/` ve `~/.gemini/config/mcp_config.json` yollarını yönetir. Farklı bir ajan istemcisi (`~/.agents/skills` veya `~/.cursor/mcp.json` gibi) için başlatmadan önce şu ortam değişkenlerini tanımlayabilirsiniz:
+Agent Loadouts varsayılan olarak `~/.gemini/config/skills/` ve `~/.gemini/config/mcp_config.json` yollarını yönetir. Farklı bir ajan istemcisi (`~/.agents/skills` veya `~/.cursor/mcp.json` gibi) için başlatmadan önce şu ortam değişkenlerini tanımlayabilirsiniz:
 
 ```bash
 SWITCH_UI_SKILLS_DIR=/ozel/aktif/skills/yolu
@@ -88,7 +88,7 @@ Arka planda nasıl çalıştığını merak edenler için teknik özet:
 | `switch_ui/i18n.py` | 77 açık kaynak skill, 17 standart MCP sunucusu, 12 profil şablonu ve 7 kategori için doğrulanmış TR/EN sözlük. Tanınmayan skill'lerde `SKILL.md` frontmatter alanına düşülür. |
 | `switch_ui/packs.json` | Hazır skill paketlerinin meta verileri ve resmi kurulum komutları. |
 | `switch_ui/static/index.html` | Derleme adımı gerektirmeyen, çevrimdışı çalışan tek dosya web arayüzü (saf HTML, CSS ve JS). |
-| `build_editions.py` | Tek depodan bağımsız Türkçe (`switch-ui-tr-v*.zip`) ve saf İngilizce (`switch-ui-en-v*.zip`) yayın arşivlerini üretir. |
+| `build_editions.py` | Tek depodan bağımsız Türkçe (`agent-loadouts-tr-v*.zip`) ve saf İngilizce (`agent-loadouts-en-v*.zip`) yayın arşivlerini üretir. |
 
 ### Depolama ve Veri Güvenliği
 

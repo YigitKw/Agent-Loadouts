@@ -1,10 +1,10 @@
 {
-  "name": "switch-ui",
+  "name": "agent-loadouts",
   "description": "Zero-dependency local web dashboard and profile manager for AI Agent Skills and MCP servers (EN/TR).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Run switch-ui --doctor to inspect my installed skills and MCP profiles",
-    "Start the Switch UI local dashboard so I can edit my skill and MCP profiles",
-    "List curated upstream skill packs available in Switch UI"
+    "Run agent-loadouts --doctor to inspect my installed skills and MCP profiles",
+    "Start the Agent Loadouts local dashboard so I can edit my skill and MCP profiles",
+    "List curated upstream skill packs available in Agent Loadouts"
   ]
 }

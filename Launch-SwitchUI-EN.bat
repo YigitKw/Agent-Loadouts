@@ -1,8 +1,11 @@
 @echo off
-title Switch UI (EN) - AI Skills & MCP Profile Manager
-switch-ui --edition en
+title Agent Loadouts (EN) - AI Skills & MCP Profile Manager
+agent-loadouts --edition en
+if errorlevel 1 (
+    python -m switch_ui --edition en
+)
 if errorlevel 1 (
     echo.
-    echo Failed to launch switch-ui. Press any key to exit...
+    echo Failed to launch agent-loadouts. Press any key to exit...
     pause >nul
 )

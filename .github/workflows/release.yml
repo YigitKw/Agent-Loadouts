@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" dist/switch-ui-tr-*.zip dist/switch-ui-en-*.zip --clobber
+            gh release upload "${GITHUB_REF_NAME}" dist/agent-loadouts-tr-*.zip dist/agent-loadouts-en-*.zip --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" dist/switch-ui-tr-*.zip dist/switch-ui-en-*.zip --title "Switch UI ${GITHUB_REF_NAME}" --generate-notes
+            gh release create "${GITHUB_REF_NAME}" dist/agent-loadouts-tr-*.zip dist/agent-loadouts-en-*.zip --title "Agent Loadouts ${GITHUB_REF_NAME}" --generate-notes
           fi

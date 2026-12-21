@@ -42,16 +42,16 @@ def _bat_for_edition(edition: str) -> str:
     if edition == "en":
         return (
             "@echo off\r\n"
-            "title Switch UI - AI Skills & MCP Profile Manager\r\n"
-            "switch-ui --edition en\r\n"
+            "title Agent Loadouts - AI Skills & MCP Profile Manager\r\n"
+            "agent-loadouts --edition en\r\n"
             "if errorlevel 1 (\r\n"
             "    python -m switch_ui --edition en\r\n"
             ")\r\n"
         )
     return (
         "@echo off\r\n"
-        "title Switch UI - Antigravity Skills & MCP Paneli\r\n"
-        "switch-ui --edition tr\r\n"
+        "title Agent Loadouts - AI Skills & MCP Paneli\r\n"
+        "agent-loadouts --edition tr\r\n"
         "if errorlevel 1 (\r\n"
         "    python -m switch_ui --edition tr\r\n"
         ")\r\n"
@@ -60,7 +60,7 @@ def _bat_for_edition(edition: str) -> str:
 
 def build_zip(edition: str) -> Path:
     DIST.mkdir(parents=True, exist_ok=True)
-    archive_name = f"switch-ui-{edition}-v{VERSION}"
+    archive_name = f"agent-loadouts-{edition}-v{VERSION}"
     zip_path = DIST / f"{archive_name}.zip"
 
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:

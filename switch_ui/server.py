@@ -394,8 +394,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     parser = argparse.ArgumentParser(
-        prog="switch-ui",
-        description="Switch UI — Local Web Dashboard for AI Agent Skills & MCP Profiles",
+        prog="agent-loadouts",
+        description="Agent Loadouts - Local Web Dashboard for AI Agent Skills & MCP Profiles",
     )
     parser.add_argument("--port", type=int, default=8765, help="Local port to bind (default: 8765)")
     parser.add_argument(
@@ -415,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="List curated upstream skill packs and install commands",
     )
-    parser.add_argument("--version", action="version", version=f"switch-ui {VERSION}")
+    parser.add_argument("--version", action="version", version=f"agent-loadouts {VERSION}")
     args = parser.parse_args(argv)
 
     if args.doctor:
@@ -436,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
     actual_port = server.server_address[1]
     url = f"http://127.0.0.1:{actual_port}"
 
-    print(f"Switch UI v{VERSION} running at -> {url}")
+    print(f"Agent Loadouts v{VERSION} running at -> {url}")
     print("Press Ctrl+C to stop.")
 
     if not args.no_open:
@@ -445,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nSwitch UI stopped.")
+        print("\nAgent Loadouts stopped.")
     finally:
         server.server_close()
     return 0

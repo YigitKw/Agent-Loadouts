@@ -1,29 +1,29 @@
-# Switch UI
+# Agent Loadouts
 
 **English** | [Türkçe](README.tr.md)
 
-Switch UI is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent Skills and MCP server profiles. It runs on the Python 3.10+ standard library with zero third-party packages and works offline with Antigravity, Gemini CLI, `skill-switch`, and `mcp-switch`.
+Agent Loadouts is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent Skills and MCP server profiles. It runs on the Python 3.10+ standard library with zero third-party packages and works offline with Antigravity, Gemini CLI, `skill-switch`, and `mcp-switch`.
 
 ## Quick Start
 
 ### Download a Release Archive
 
-- [Switch UI v1.1.0 (English Edition .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-en-v1.1.0.zip)
-- [Switch UI v1.1.0 (Turkish Edition .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-tr-v1.1.0.zip)
+- [Agent Loadouts v1.1.0 (English Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-en-v1.1.0.zip)
+- [Agent Loadouts v1.1.0 (Turkish Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-tr-v1.1.0.zip)
 
 ### Install with an AI Agent
 
 Download or clone this repository, open it in Antigravity, Claude Code, Cursor, or Codex, and send:
 
-> Read `AGENTS.md`, install Switch UI on this machine, and verify with `switch-ui --doctor`.
+> Read `AGENTS.md`, install Agent Loadouts on this machine, and verify with `agent-loadouts --doctor`.
 
 ### Install from a Terminal
 
 ```bash
-git clone https://github.com/YigitKw/switch-ui.git
-cd switch-ui
+git clone https://github.com/YigitKw/Agent-Loadouts.git
+cd Agent-Loadouts
 python -m pip install --no-deps --no-build-isolation -e .
-switch-ui
+agent-loadouts
 ```
 
 You can also install it in an isolated environment with `pipx install .` or `uv tool install .`. On Windows, double-click `Launch-SwitchUI.bat` (or `Launch-SwitchUI-EN.bat` for the English-only edition). On macOS and Linux, run `./launch-switch-ui.sh`.
@@ -31,20 +31,20 @@ You can also install it in an isolated environment with `pipx install .` or `uv 
 ### CLI Commands
 
 ```bash
-switch-ui                 # Start on 127.0.0.1:8765 and open the browser
-switch-ui-en              # Start in English-only mode (hides TR controls)
-switch-ui-tr              # Start in Turkish mode (includes TR/EN term toggle)
-switch-ui --port 9000     # Bind to a different localhost port
-switch-ui --no-open       # Start the server without opening a browser tab
-switch-ui --doctor        # Initialize starter profiles and print a JSON report
-switch-ui --list-packs    # Print curated upstream skill packs as JSON
+agent-loadouts                 # Start on 127.0.0.1:8765 and open the browser
+agent-loadouts-en              # Start in English-only mode (hides TR controls)
+agent-loadouts-tr              # Start in Turkish mode (includes TR/EN term toggle)
+agent-loadouts --port 9000     # Bind to a different localhost port
+agent-loadouts --no-open       # Start the server without opening a browser tab
+agent-loadouts --doctor        # Initialize starter profiles and print a JSON report
+agent-loadouts --list-packs    # Print curated upstream skill packs as JSON
 ```
 
 ## Using the Dashboard
 
 ### First Run and Auto-Discovery
 
-Running `switch-ui` or `switch-ui --doctor` on a new machine scans your existing skills folder and `mcp_config.json`. It creates starter profiles (`default`, `all`, and `minimal`) without modifying or deleting your active setup. If `mcp_config.json` contains invalid JSON, Switch UI leaves it untouched and displays a warning banner instead of writing an empty configuration.
+Running `agent-loadouts` or `agent-loadouts --doctor` on a new machine scans your existing skills folder and `mcp_config.json`. It creates starter profiles (`default`, `all`, and `minimal`) without modifying or deleting your active setup. If `mcp_config.json` contains invalid JSON, Agent Loadouts leaves it untouched and displays a warning banner instead of writing an empty configuration.
 
 ### Skills and MCP Tabs
 
@@ -53,7 +53,7 @@ Running `switch-ui` or `switch-ui --doctor` on a new machine scans your existing
 - **Temporary Profile:** A dedicated slot at the top of both sidebars lets you apply ad-hoc skill or MCP combinations directly to disk without saving a profile file. You can promote a temporary selection into a saved profile at any time.
 - **Profile merging and project export:** Combine two or more saved skill profiles into a new profile from the Skills sidebar, or export any profile or temporary selection to a project directory as `.agents/skills.json` (`include_only`) without changing your global skills folder.
 - **Multi-client MCP auto-sync:** Toggle target clients (Gemini/Antigravity, Cursor, Claude Desktop, OpenCode, Codex, and Windsurf) in the MCP tab. Activating a profile, applying a temporary selection, or restoring a backup automatically syncs `mcpServers` to every selected client while preserving other client settings.
-- **Editions and themes:** Switch between Dark and Light mode (persisted in `localStorage`). The Turkish edition includes a per-item `TR | EN` toggle inside the detail pane for checking technical terms. The English edition (`--edition en` or `switch-ui-en`) contains only English controls.
+- **Editions and themes:** Switch between Dark and Light mode (persisted in `localStorage`). The Turkish edition includes a per-item `TR | EN` toggle inside the detail pane for checking technical terms. The English edition (`--edition en` or `agent-loadouts-en`) contains only English controls.
 
 ### Library, Curated Packs, and Backups Tab
 
@@ -66,7 +66,7 @@ Destructive actions are removed from profile views and isolated inside **Library
 
 ### Custom Directories
 
-By default, Switch UI manages `~/.gemini/config/skills/` and `~/.gemini/config/mcp_config.json`. To point it at another agent client (such as `~/.agents/skills` or `~/.cursor/mcp.json`), set these environment variables before launching:
+By default, Agent Loadouts manages `~/.gemini/config/skills/` and `~/.gemini/config/mcp_config.json`. To point it at another agent client (such as `~/.agents/skills` or `~/.cursor/mcp.json`), set these environment variables before launching:
 
 ```bash
 SWITCH_UI_SKILLS_DIR=/path/to/active/skills
@@ -77,7 +77,7 @@ SWITCH_UI_MCP_CONFIG=/path/to/mcp_config.json
 
 ## Architecture
 
-For readers interested in how Switch UI operates under the hood:
+For readers interested in how Agent Loadouts operates under the hood:
 
 ### Module Structure
 
@@ -88,7 +88,7 @@ For readers interested in how Switch UI operates under the hood:
 | `switch_ui/i18n.py` | Bilingual (EN/TR) catalog covering 77 curated open-source skills, 17 standard MCP servers, 12 profile templates, and 7 categories. Unknown skills fall back to their `SKILL.md` frontmatter. |
 | `switch_ui/packs.json` | Metadata and upstream install commands for curated skill packs. |
 | `switch_ui/static/index.html` | Self-contained, offline single-page UI (vanilla HTML, CSS, and JS with zero build step). |
-| `build_editions.py` | Packages standalone Turkish (`switch-ui-tr-v*.zip`) and English-only (`switch-ui-en-v*.zip`) release archives. |
+| `build_editions.py` | Packages standalone Turkish (`agent-loadouts-tr-v*.zip`) and English-only (`agent-loadouts-en-v*.zip`) release archives. |
 
 ### Storage and Safety Model
 

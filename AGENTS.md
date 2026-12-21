@@ -1,11 +1,11 @@
 # AGENTS.md — AI Agent Installation & Setup Runbook
 
-If a user downloaded or cloned this repository and asked you (an AI coding agent such as Antigravity, Claude Code, Cursor, Codex, or Gemini CLI) to **"install Switch UI"** or **"set this up on my computer"**, follow these exact steps.
+If a user downloaded or cloned this repository and asked you (an AI coding agent such as Antigravity, Claude Code, Cursor, Codex, or Gemini CLI) to **"install Agent Loadouts"** or **"set this up on my computer"**, follow these exact steps.
 
 ## 1. Prerequisites
 - Python **3.10+** (standard library only — **zero third-party pip dependencies** are required).
 
-## 2. Install the `switch-ui` CLI
+## 2. Install the `agent-loadouts` CLI
 Run **one** of the following commands from the repository root depending on what package tool is available on the user's system:
 
 - **Option A (`pipx` — clean isolated CLI install):**
@@ -25,7 +25,7 @@ Run **one** of the following commands from the repository root depending on what
 ## 3. Run First-Time Auto-Discovery & Verification
 Execute:
 ```bash
-switch-ui --doctor
+agent-loadouts --doctor
 ```
 What `--doctor` does automatically and safely:
 1. Scans the user's active skills folder (defaults to `~/.gemini/config/skills/`) and vault (`~/.gemini/antigravity/skill-switcher/vault/`).
@@ -34,14 +34,14 @@ What `--doctor` does automatically and safely:
 4. Outputs a JSON report with `ok: true`, paths, and counts.
 
 ### Custom Paths for Non-Gemini / Other Agent Clients
-If the user stores their skills or MCP config in a custom directory (for example `~/.agents/skills`, `~/.claude/skills`, or `~/.cursor/mcp.json`), set these optional environment variables before running `switch-ui`:
+If the user stores their skills or MCP config in a custom directory (for example `~/.agents/skills`, `~/.claude/skills`, or `~/.cursor/mcp.json`), set these optional environment variables before running `agent-loadouts`:
 - `SWITCH_UI_SKILLS_DIR=/path/to/active/skills`
 - `SWITCH_UI_MCP_CONFIG=/path/to/mcp_config.json`
 
 ## 4. Launch or Create a Shortcut (Optional)
 - To start the web UI immediately:
   ```bash
-  switch-ui
+  agent-loadouts
   ```
 - **Windows launcher:** `Launch-SwitchUI.bat` is included at the repository root. You can create a Desktop `.lnk` shortcut pointing to `Launch-SwitchUI.bat` if the user asks for a desktop icon.
 - **macOS / Linux launcher:** `launch-switch-ui.sh` is included at the repository root (`chmod +x launch-switch-ui.sh`).

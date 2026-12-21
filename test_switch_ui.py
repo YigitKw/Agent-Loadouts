@@ -240,7 +240,7 @@ class TestSwitchUI(unittest.TestCase):
         with urllib.request.urlopen(url, timeout=5) as resp:
             self.assertEqual(resp.status, 200)
             html = resp.read().decode("utf-8")
-            self.assertIn("Switch UI", html)
+            self.assertIn("Agent Loadouts", html)
             self.assertNotIn("TR+EN", html)
             self.assertIn("Temporary Profile", html)
             self.assertIn("Geçici Profil", html)
