@@ -8,8 +8,8 @@ Switch UI is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent Skil
 
 ### Download a Release Archive
 
-- [Switch UI v1.0.0 (English Edition .zip)](https://github.com/YigitKw/switch-ui/releases/download/v1.0.0/switch-ui-en-v1.0.0.zip)
-- [Switch UI v1.0.0 (Turkish Edition .zip)](https://github.com/YigitKw/switch-ui/releases/download/v1.0.0/switch-ui-tr-v1.0.0.zip)
+- [Switch UI v1.1.0 (English Edition .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-en-v1.1.0.zip)
+- [Switch UI v1.1.0 (Turkish Edition .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-tr-v1.1.0.zip)
 
 ### Install with an AI Agent
 
@@ -51,16 +51,18 @@ Running `switch-ui` or `switch-ui --doctor` on a new machine scans your existing
 - **Checked-first sorting:** Active items in the selected profile appear at the top (A to Z), followed by inactive items (A to Z).
 - **Split detail inspector:** Cards display full, untruncated names. Clicking a card opens a right-side pane showing its description, `SKILL.md` preview, or masked MCP configuration while reflowing the grid.
 - **Temporary Profile:** A dedicated slot at the top of both sidebars lets you apply ad-hoc skill or MCP combinations directly to disk without saving a profile file. You can promote a temporary selection into a saved profile at any time.
-- **Profile merging:** Combine two or more saved skill profiles into a new profile from the Skills sidebar.
+- **Profile merging and project export:** Combine two or more saved skill profiles into a new profile from the Skills sidebar, or export any profile or temporary selection to a project directory as `.agents/skills.json` (`include_only`) without changing your global skills folder.
+- **Multi-client MCP auto-sync:** Toggle target clients (Gemini/Antigravity, Cursor, Claude Desktop, OpenCode, Codex, and Windsurf) in the MCP tab. Activating a profile, applying a temporary selection, or restoring a backup automatically syncs `mcpServers` to every selected client while preserving other client settings.
 - **Editions and themes:** Switch between Dark and Light mode (persisted in `localStorage`). The Turkish edition includes a per-item `TR | EN` toggle inside the detail pane for checking technical terms. The English edition (`--edition en` or `switch-ui-en`) contains only English controls.
 
-### Library and Curated Packs Tab
+### Library, Curated Packs, and Backups Tab
 
 Destructive actions are removed from profile views and isolated inside **Library & Edit**:
 
 - **MCP Library:** Add servers (remote Streamable HTTP, local Stdio, or raw JSON), edit configurations, or remove servers from both the library and active config.
 - **Skill Library:** Inspect or edit any `SKILL.md` file directly. Removing a skill moves its directory into `backups/deleted_skills/` with a timestamp instead of deleting it permanently.
-- **Curated Packs:** Copy official install commands for upstream open-source skill suites (Blender, Unity, Superpowers, and Graphify) with direct links to their GitHub repositories.
+- **Curated Packs:** Install upstream open-source skill suites (Blender, Unity, Superpowers, and Graphify) directly with **Install Now** (running only allowlisted `packs.json` commands with `shell=False`) or copy the install command.
+- **Rollback History (Backups):** View the last 10 skill and MCP transition snapshots with timestamps and counts, and restore any snapshot in one click. Your current state is backed up again before restoration.
 
 ### Custom Directories
 
@@ -108,7 +110,7 @@ For readers interested in how Switch UI operates under the hood:
 python -m unittest discover -v
 ```
 
-The test suite runs 15 automated tests against isolated temporary home directories, covering store operations, translation parity, CSRF/DNS-rebinding defenses, secret masking, BOM files, and recovery from corrupt profiles.
+The test suite runs 19 automated tests against isolated temporary home directories, covering store operations, translation parity, CSRF/DNS-rebinding defenses, secret masking, BOM files, corrupt profiles, rollback restoration, project export, allowlisted pack installation, and multi-client MCP sync.
 
 ## License
 

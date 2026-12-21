@@ -1580,6 +1580,13 @@
       render();
     }
 
+    function notifySyncFailures(activation) {
+      const failed = (activation?.syncedTargets || []).filter(item => !item.ok);
+      for (const item of failed) {
+        toast(`${item.id}: ${item.error || 'sync failed'}`, 'err');
+      }
+    }
+
     async function applyInstantMcp() {
       try {
         const res = await api('/api/mcp/apply-instant', {
@@ -1589,6 +1596,7 @@
         ui.mcpDirty = false;
         applyState(res.state, true);
         toast(`${t('instantName')}: ${t('instantAppliedMsg')} (${res.activation.servers.length})`);
+        notifySyncFailures(res.activation);
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -1618,6 +1626,7 @@
         ui.mcpDirty = false;
         applyState(res.state, true);
         toast(`'${ui.selectedMcpProfile}' ${activate ? t('savedActivatedMsg') : t('savedMsg')}`);
+        if (activate) notifySyncFailures(res.activation);
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -1631,6 +1640,7 @@
         });
         applyState(res.state, true);
         toast(`MCP '${name}' (${res.activation.servers.length})`);
+        notifySyncFailures(res.activation);
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -1813,6 +1823,7 @@
         });
         applyState(res.state, true);
         toast(`'${backupId}' ${t('restoredMsg')} (${res.activation.servers.length})`);
+        notifySyncFailures(res.activation);
       } catch (err) {
         toast(err.message, 'err');
       }

@@ -8,8 +8,8 @@ Switch UI, AI Agent Skill ve MCP sunucu profillerini yönetmek için geliştiril
 
 ### Hazır Sürüm Paketi İndirin
 
-- [Switch UI v1.0.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/switch-ui/releases/download/v1.0.0/switch-ui-tr-v1.0.0.zip)
-- [Switch UI v1.0.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/switch-ui/releases/download/v1.0.0/switch-ui-en-v1.0.0.zip)
+- [Switch UI v1.1.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-tr-v1.1.0.zip)
+- [Switch UI v1.1.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Switch-ui/releases/download/v1.1.0/switch-ui-en-v1.1.0.zip)
 
 ### Yapay Zeka Ajanı ile Kurulum
 
@@ -51,16 +51,18 @@ Yeni bir bilgisayarda `switch-ui` veya `switch-ui --doctor` çalıştırıldığ
 - **Önce seçililer sıralaması:** Seçili profildeki işaretli öğeler üstte (A–Z), işaretli olmayanlar altta (A–Z) sıralanır.
 - **Sağa açılan detay bölmesi:** Kartlarda dosya adları kesilmeden tam görünür. Bir karta tıklandığında sol ızgara daralır ve sağda tam açıklama, `SKILL.md` önizlemesi veya maskeli MCP yapılandırması açılır.
 - **Geçici Profil:** Hem Skills hem MCP sol menüsünün en üstündeki sabit geçici profil alanıyla kalıcı profil dosyası oluşturmadan anlık kombinasyonları doğrudan diske uygulayabilirsiniz. Dilerseniz bu seçimi tek tıkla yeni bir kalıcı profile dönüştürebilirsiniz.
-- **Profil birleştirme:** Skills sol menüsündeki **Birleştir** özelliğiyle iki veya daha fazla kayıtlı profili tek profilde toplayabilirsiniz.
+- **Profil birleştirme ve projeye bağlama:** Skills sol menüsündeki **Birleştir** özelliğiyle iki veya daha fazla kayıtlı profili tek profilde toplayabilir, **Projeye Bağla** butonuyla global klasörü değiştirmeden seçili profili hedef proje dizinine `.agents/skills.json` (`include_only`) olarak aktarabilirsiniz.
+- **Çoklu istemci MCP eşitleme:** MCP sekmesindeki hedef istemci çubuğundan Cursor, Claude Desktop, OpenCode, Codex ve Windsurf istemcilerini seçebilirsiniz. Profil aktif edildiğinde, geçici profil uygulandığında veya yedek geri yüklendiğinde tüm seçili istemcilerin `mcpServers` alanı diğer ayarları korunarak otomatik güncellenir.
 - **Sürümler ve temalar:** Koyu ve Beyaz mod seçimi `localStorage` içinde saklanır. Türkçe sürümde sağ detay paneli içinde teknik terimleri kontrol etmek için bağımsız `TR | EN` geçişi yer alır. İngilizce sürüm (`--edition en` veya `switch-ui-en`) yalnızca İngilizce kontroller içerir.
 
-### Kütüphane ve Hazır Paketler Sekmesi
+### Kütüphane, Hazır Paketler ve Yedekler Sekmesi
 
 Silme ve ham dosya düzenleme işlemleri profil ekranlarından kaldırılıp **Kütüphane & Düzenle** sekmesine ayrılmıştır:
 
 - **MCP Kütüphanesi:** Uzak Streamable HTTP, yerel Stdio veya ham JSON ile yeni sunucu ekleyebilir, mevcut yapılandırmaları düzenleyebilir veya sunucuyu hem kütüphaneden hem aktif yapılandırmadan kaldırabilirsiniz.
 - **Skill Kütüphanesi:** Herhangi bir skill'in `SKILL.md` dosyasını doğrudan düzenleyebilirsiniz. Bir skill kaldırıldığında kalıcı olarak silinmez; zaman damgalı biçimde `backups/deleted_skills/` klasörüne arşivlenir.
-- **Hazır Paketler:** Açık kaynak skill koleksiyonlarının (Blender, Unity, Superpowers ve Graphify) resmi GitHub depolarına erişebilir ve kurulum komutlarını tek tıkla kopyalayabilirsiniz.
+- **Hazır Paketler:** Açık kaynak skill koleksiyonlarını (Blender, Unity, Superpowers ve Graphify) **Şimdi Kur** butonuyla yalnızca beyaz listedeki resmi `packs.json` komutlarıyla (`shell=False`) doğrudan kurabilir veya kurulum komutunu kopyalayabilirsiniz.
+- **Geri Alma Geçmişi (Yedekler):** Son 10 skill ve MCP geçiş yedeğini tarih ve öğe sayısıyla listeleyip tek tıkla geri yükleyebilirsiniz; geri yükleme öncesinde mevcut durum tekrar yedeklenir.
 
 ### Özel Dizinler
 
@@ -108,7 +110,7 @@ Arka planda nasıl çalıştığını merak edenler için teknik özet:
 python -m unittest discover -v
 ```
 
-Test paketi, izole geçici ev dizinleri üzerinde 15 otomatik test çalıştırır: depo işlemleri, çeviri bütünlüğü, CSRF ve DNS rebinding korumaları, gizli anahtar maskeleme, BOM dosyaları ve bozuk profil dayanıklılığı.
+Test paketi, izole geçici ev dizinleri üzerinde 19 otomatik test çalıştırır: depo işlemleri, çeviri bütünlüğü, CSRF ve DNS rebinding korumaları, gizli anahtar maskeleme, BOM dosyaları, bozuk profil dayanıklılığı, geri alma geçmişi, proje dışa aktarma, beyaz listeli paket kurulumu ve çoklu istemci MCP eşitleme.
 
 ## Lisans
 

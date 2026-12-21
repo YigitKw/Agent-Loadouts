@@ -66,22 +66,37 @@ def make_handler(store: SwitchStore, edition: str = DEFAULT_EDITION) -> type[Bas
             self.end_headers()
             self.wfile.write(body)
 
+        def _drain_request_body(self) -> None:
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return
+            if 0 < length <= 65536:
+                try:
+                    self.rfile.read(length)
+                except OSError:
+                    pass
+
         def _verify_local_request(self, require_json_content_type: bool = False) -> bool:
             if not _is_allowed_host(self.headers.get("Host", "")):
+                self._drain_request_body()
                 self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden host."})
                 return False
             origin = self.headers.get("Origin")
             if origin is not None and not _is_allowed_origin(origin):
+                self._drain_request_body()
                 self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden origin."})
                 return False
             if origin is None:
                 referer = self.headers.get("Referer")
                 if referer is not None and not _is_allowed_origin(referer):
+                    self._drain_request_body()
                     self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden referer."})
                     return False
             if require_json_content_type:
                 ctype = (self.headers.get("Content-Type") or "").lower()
                 if "application/json" not in ctype:
+                    self._drain_request_body()
                     self._send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Expected application/json."})
                     return False
             return True
