@@ -1,0 +1,61 @@
+{
+  "packs": [
+    {
+      "id": "blender-gamedev",
+      "name": {
+        "tr": "Blender 3D Oyun Varlıkları & Sahne Paketi (14 Skill)",
+        "en": "Blender 3D Game Assets & Scene Suite (14 Skills)"
+      },
+      "repo": "https://github.com/EL4CTEO/blender-skills",
+      "installCommand": "npx skills add EL4CTEO/blender-skills",
+      "count": 14,
+      "description": {
+        "tr": "Blender 5.2+ için hardsurface modelleme, retopology/UV, PBR materyal, texture baking, rigging, LOD optimizasyonu, sahne/ışık/render ve oyun motoru export hatları.",
+        "en": "Hard-surface modeling, retopology/UV, PBR materials, texture baking, rigging, game LOD optimization, lighting/rendering, and engine export pipelines for Blender 5.2+."
+      }
+    },
+    {
+      "id": "unity-official",
+      "name": {
+        "tr": "Unity Resmi Agent Skills Paketi (37 Skill)",
+        "en": "Unity Official Agent Skills Suite (37 Skills)"
+      },
+      "repo": "https://github.com/Unity-Technologies/skills",
+      "installCommand": "npx skills add Unity-Technologies/skills",
+      "altCommand": "unity skill install antigravity --yes",
+      "count": 37,
+      "description": {
+        "tr": "Unity Technologies resmi skill paketi: Unity CLI/Pipeline, URP, RenderGraph, Shader Graph, 3D/2D fizik, UI, ses, navigasyon, Tilemap, Sprite, Multiplayer ve optimizasyon.",
+        "en": "Official Unity Technologies skills covering Unity CLI/Pipeline, URP, RenderGraph, Shader Graph, 3D/2D physics, UI, audio, AI navigation, 2D sprites/tilemaps, and optimization."
+      }
+    },
+    {
+      "id": "superpowers-core",
+      "name": {
+        "tr": "Superpowers Mühendislik & Doğrulama Çekirdeği",
+        "en": "Superpowers Engineering & Verification Core"
+      },
+      "repo": "https://github.com/obra/superpowers",
+      "installCommand": "npx skills add obra/superpowers --skill systematic-debugging --skill verification-before-completion",
+      "count": 2,
+      "description": {
+        "tr": "Tahmin yürütmeden kök neden bulan 4 aşamalı hata ayıklama (systematic-debugging) ve kanıtsız 'tamamlandı' demeyi önleyen doğrulama (verification-before-completion) disiplini.",
+        "en": "Root-cause 4-phase debugging discipline (systematic-debugging) and evidence-before-claims completion verification (verification-before-completion)."
+      }
+    },
+    {
+      "id": "graphify",
+      "name": {
+        "tr": "Graphify Kod Tabanı Bilgi Grafiği",
+        "en": "Graphify Codebase Knowledge Graph"
+      },
+      "repo": "https://github.com/safishamsi/graphify",
+      "installCommand": "pip install graphifyy && graphify install",
+      "count": 1,
+      "description": {
+        "tr": "Büyük projeleri AST tabanlı kalıcı bir bilgi grafiğine dönüştürerek çok düşük token maliyetiyle mimari sorgulama sağlar.",
+        "en": "Turns codebases and documentation into a persistent AST knowledge graph for low-token architectural queries."
+      }
+    }
+  ]
+}

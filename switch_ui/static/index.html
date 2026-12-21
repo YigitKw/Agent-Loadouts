@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Switch UI — AI Skills & MCP Profile Manager</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #111622;
+      --bg-card: #151b29;
+      --bg-card-hover: #1b2234;
+      --bg-checked: rgba(99, 102, 241, 0.12);
+      --topbar-bg: rgba(11, 14, 20, 0.92);
+      --border: #232c40;
+      --border-strong: #354363;
+      --text: #e6edf7;
+      --text-muted: #8b98b2;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --accent-text: #c7d2fe;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --green-btn-text: #052217;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f7f9fe;
+      --bg-checked: rgba(79, 70, 229, 0.08);
+      --topbar-bg: rgba(255, 255, 255, 0.92);
+      --border: #dce3ef;
+      --border-strong: #b6c3da;
+      --text: #0f172a;
+      --text-muted: #526079;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.11);
+      --accent-text: #3730a3;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --green-btn-text: #ffffff;
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.13);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.12);
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 20px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      color: #fff;
+      font-weight: 800;
+    }
+    .tabs {
+      display: flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .tab-badge {
+      background: rgba(128, 128, 128, 0.18);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 11px;
+    }
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .status-pill strong { color: var(--text); }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.muted { background: #64748b; }
+    .dot.amber { background: var(--amber); }
+
+    .seg-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--green-btn-text);
+    }
+    .btn-green:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-danger {
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.35);
+      background: var(--red-soft);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.22);
+    }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 275px minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); max-height: 280px; }
+    }
+
+    .sidebar {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidebar-title {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .sidebar-actions { display: flex; gap: 6px; }
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .profile-item {
+      padding: 9px 11px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .profile-item.instant-slot {
+      border: 1px dashed var(--border-strong);
+      background: rgba(245, 158, 11, 0.05);
+    }
+    .profile-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border);
+    }
+    .profile-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-style: solid;
+    }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .profile-name {
+      font-weight: 600;
+      font-size: 13.5px;
+      word-break: break-word;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-muted { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .profile-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .main {
+      padding: 18px 22px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .panel-header {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .panel-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .input, .textarea, .select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+    }
+    .textarea { font-family: var(--mono); resize: vertical; min-height: 110px; line-height: 1.5; }
+    .desc-input { width: 100%; }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .search-input { flex: 1; min-width: 220px; }
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .banner {
+      padding: 11px 15px;
+      border-radius: var(--radius);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-amber {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--text);
+    }
+
+    .content-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .content-split.has-detail {
+      grid-template-columns: minmax(0, 1fr) 400px;
+    }
+    @media (max-width: 1120px) {
+      .content-split.has-detail {
+        grid-template-columns: minmax(0, 1fr) 330px;
+      }
+    }
+    @media (max-width: 780px) {
+      .content-split.has-detail {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 9px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      user-select: none;
+    }
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+    .card.checked {
+      border-color: var(--accent);
+      background: var(--bg-checked);
+    }
+    .card.inspected {
+      box-shadow: 0 0 0 2px var(--accent);
+      border-color: var(--accent);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-check-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .card-check-box {
+      padding: 2px;
+      margin: -2px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .card-check-wrap input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 1px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      font-family: var(--mono);
+      word-break: break-word;
+      white-space: normal;
+      line-height: 1.38;
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .mono-summary {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .detail-pane {
+      position: sticky;
+      top: 72px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-title {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+    .detail-section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .detail-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .detail-desc {
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .detail-md {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 290px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .lib-editor {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pack-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .danger-zone {
+      margin-top: 8px;
+      padding: 13px 15px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: var(--red-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .danger-zone-text { font-size: 12.5px; color: var(--text); }
+    .danger-zone-text small { display: block; color: var(--text-muted); margin-top: 2px; }
+
+    .empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 490px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .merge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .merge-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .merge-item:hover { background: var(--bg-card-hover); }
+    .merge-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toast {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      max-width: 360px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.ok { border-left: 4px solid var(--green); }
+    .toast.err { border-left: 4px solid var(--red); }
+    @keyframes slideIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">S</div>
+      <span>Switch UI</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-skills" onclick="switchTab('skills')">
+        <span id="lbl-tab-skills">Skills</span>
+        <span class="tab-badge" id="badge-skills-total">0</span>
+      </button>
+      <button class="tab-btn" id="tab-mcp" onclick="switchTab('mcp')">
+        <span id="lbl-tab-mcp">MCP</span>
+        <span class="tab-badge" id="badge-mcp-total">0</span>
+      </button>
+      <button class="tab-btn" id="tab-library" onclick="switchTab('library')">
+        <span id="lbl-tab-library">Kütüphane & Düzenle</span>
+      </button>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-pill">
+        <span class="dot"></span>
+        Skill: <strong id="hdr-skill-active">—</strong>
+      </div>
+      <div class="status-pill">
+        <span class="dot"></span>
+        MCP: <strong id="hdr-mcp-active">—</strong>
+      </div>
+
+      <div class="seg-switch" id="topbar-lang-switch" title="Dil / Language">
+        <button class="seg-btn" id="lang-tr" onclick="setLang('tr')">TR</button>
+        <button class="seg-btn" id="lang-en" onclick="setLang('en')">EN</button>
+      </div>
+
+      <button class="btn btn-sm" id="theme-btn" onclick="toggleTheme()"></button>
+      <button class="btn btn-sm" id="refresh-btn" onclick="loadState(true)">Yenile</button>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+
+  <script>
+    const INSTANT_ID = '__instant__';
+
+    const I18N = {
+      tr: {
+        tabSkills: 'Skills',
+        tabMcp: 'MCP Sunucuları',
+        tabLibrary: 'Kütüphane & Düzenle',
+        refresh: 'Yenile',
+        refreshed: 'Veriler yenilendi.',
+        darkMode: '🌙 Koyu Mod',
+        lightMode: '☀ Beyaz Mod',
+        none: 'Yok',
+        instantName: 'Geçici Profil',
+        instantSub: 'Kaydetmeden geçici seçim',
+        instantBanner: '<strong>Geçici Profil:</strong> Kalıcı profil dosyası oluşturmadan geçici oturumun için istediğin öğeleri işaretleyip doğrudan <strong>Geçici Uygula</strong> butonuna basabilirsin.',
+        applyInstantBtn: 'Geçici Uygula',
+        saveAsNewProfBtn: 'Yeni Profil Olarak Kaydet...',
+        instantAppliedMsg: 'geçici profil uygulandı.',
+        skillProfiles: 'Skill Profilleri',
+        mcpProfiles: 'MCP Profilleri',
+        mergeBtn: 'Birleştir',
+        mergeTip: '2 veya daha fazla profili birleştir',
+        newBtn: '+ Yeni',
+        activeBadge: 'AKTİF',
+        activeNowBadge: 'ŞU AN AKTİF',
+        allCount: 'Tümü',
+        activateBtn: 'Aktif Et',
+        saveBtn: 'Kaydet',
+        saveActivateBtn: 'Kaydet & Aktif Et',
+        cloneBtn: 'Klonla',
+        deleteProfileBtn: 'Profili Sil',
+        unsavedBadge: 'Değişiklik var',
+        profileDescPlaceholder: 'Profil açıklaması...',
+        allBanner: "<strong>'all'</strong> profili kurulu tüm skilleri (*) otomatik açar. Özelleştirmek için sağ üstten <strong>Klonla</strong> butonunu kullanabilirsin.",
+        noSkillProfiles: 'Henüz bir skill profili yok. Sol üstten "+ Yeni" ile oluşturabilirsin.',
+        noMcpProfiles: 'MCP profili bulunamadı. Sol üstten "+ Yeni" ile oluşturabilirsin.',
+        skillSearchPlaceholder: 'Skill adı veya açıklama ara... (kartın üzerine basınca sağda açıklama açılır)',
+        mcpSearchPlaceholder: 'MCP sunucusu veya açıklama ara... (kartın üzerine basınca sağda açıklama açılır)',
+        filterAll: 'Tümü',
+        filterSelected: 'Seçililer',
+        filterUnselected: 'Seçili Olmayanlar',
+        filterActiveDisk: 'Diskte Aktif',
+        selectVisible: 'Görünenleri Seç',
+        clearVisible: 'Görünenleri Kaldır',
+        noMatchingSkills: 'Arama/filtreyle eşleşen skill bulunamadı.',
+        noMatchingMcp: 'Eşleşen MCP sunucusu yok.',
+        statusActiveDisk: 'Diskte Aktif',
+        statusVault: 'Kasada',
+        statusConflict: 'Çakışma',
+        statusActiveMcp: 'Aktif',
+        statusPassiveMcp: 'Pasif',
+        closeDetailTip: 'Detayı kapat',
+        selectedInProfileBtn: '✓ Seçili (Çıkar)',
+        addToProfileBtn: '+ Seçime Ekle',
+        editInLibraryBtn: 'Kütüphanede Düzenle',
+        fullDescription: 'Tam Açıklama',
+        noSkillDesc: 'Bu skill için SKILL.md açıklaması bulunamadı.',
+        skillMdContent: 'SKILL.md İçeriği',
+        maskedJsonLabel: 'Yapılandırma Önizleme (Gizli Anahtarlar Maskeli)',
+        loading: 'Yükleniyor...',
+        emptySkillMd: '(SKILL.md boş)',
+        editServerLibBtn: 'Sunucu Kütüphanesini Düzenle',
+        serverCountUnit: 'sunucu',
+        emptyConfig: '(yapılandırma boş)',
+        libPacksTab: 'Paketler',
+        libMcpHeader: 'MCP Kütüphanesi',
+        libSkillHeader: 'Skill Kütüphanesi',
+        libPacksHeader: 'Hazır Skill Paketleri',
+        addServerBtn: '+ Sunucu Ekle',
+        searchServer: 'Sunucu ara...',
+        searchSkill: 'Skill ara...',
+        selectMcpHint: 'Düzenlemek için soldan bir MCP sunucusu seç veya <strong>+ Sunucu Ekle</strong> butonuna tıkla.',
+        selectSkillHint: 'Düzenlemek veya incelemek için soldan bir skill seç.',
+        inActiveConfig: 'Aktif Yapılandırmada',
+        saveConfigBtn: 'Yapılandırmayı Kaydet',
+        mcpJsonLabel: 'Sunucu JSON Yapılandırması (command/args/env veya url)',
+        deleteFromLibTitle: 'Kütüphaneden Sil',
+        deleteMcpDesc: 'sunucusunu genel MCP kütüphanesinden kaldırır.',
+        saveSkillMdBtn: 'SKILL.md Kaydet',
+        locationPrefix: 'Konum',
+        skillMdLabel: 'SKILL.md Dosya İçeriği (Frontmatter ve Talimatlar)',
+        archiveSkillTitle: 'Kütüphaneden Kaldır (Güvenli Arşivleme)',
+        archiveSkillDesc: 'Kalıcı veri kaybını önlemek için klasörü silmek yerine backups/deleted_skills/ altına taşır.',
+        archiveSkillBtn: 'Arşivleyerek Kaldır',
+        packsIntro: 'Üçüncü parti açık kaynak skill paketlerini telif ve güncelliklerini koruyarak doğrudan kendi resmi GitHub depolarından tek komutla kurabilirsin.',
+        copyCmdBtn: 'Kurulum Komutunu Kopyala',
+        openRepoBtn: 'Resmi GitHub Deposu ↗',
+        cmdCopied: 'Kurulum komutu panoya kopyalandı!',
+        cancelBtn: 'İptal',
+        createBtn: 'Oluştur',
+        createActivateBtn: 'Oluştur & Aktif Et',
+        cloneTitlePrefix: 'Profilini Klonla:',
+        newSkillProfTitle: 'Yeni Skill Profili Oluştur',
+        newMcpProfTitle: 'Yeni MCP Profili Oluştur',
+        profNameLabel: 'Profil Adı (harf, rakam, - veya _)',
+        descOptLabel: 'Açıklama (isteğe bağlı)',
+        descOptPlaceholder: 'Bu profil ne için kullanılacak?',
+        enterProfNameErr: 'Profil adı girin.',
+        mergeModalTitle: 'Skill Profillerini Birleştir',
+        newProfNameLabel: 'Yeni Profil Adı',
+        mergeSourcesLabel: 'Birleştirilecek Profiller (en az 2)',
+        autoDescPlaceholder: 'Boş bırakılırsa otomatik yazılır',
+        addMcpModalTitle: 'Yeni MCP Sunucusu Ekle',
+        serverNameLabel: 'Sunucu Adı',
+        connTypeLabel: 'Bağlantı Türü',
+        connHttp: 'Uzak HTTP (Streamable HTTP URL)',
+        connStdio: 'Yerel Komut (Stdio)',
+        connJson: 'Ham JSON Yapıştır',
+        serverUrlLabel: 'Sunucu URL',
+        cmdLabel: 'Komut (command)',
+        argsLabel: 'Argümanlar (her satıra bir tane)',
+        rawJsonLabel: 'Sunucu JSON Nesnesi',
+        addToLibBtn: 'Kütüphaneye Ekle',
+        confirmDeleteProfile: 'profilini silmek istediğine emin misin?',
+        confirmDeleteMcpLib: 'sunucusunu MCP kütüphanesinden kalıcı olarak silmek istediğine emin misin?',
+        confirmArchiveSkill: 'skill klasörünü kütüphaneden kaldırıp yedek arşivine (backups/deleted_skills) taşımak istediğine emin misin?',
+        savedMsg: 'kaydedildi.',
+        savedActivatedMsg: 'kaydedildi ve aktif edildi.',
+        deletedMsg: 'silindi.',
+        createdMsg: 'oluşturuldu.',
+        archivedMsg: 'güvenli şekilde yedek arşivine taşındı.',
+      },
+      en: {
+        tabSkills: 'Skills',
+        tabMcp: 'MCP Servers',
+        tabLibrary: 'Library & Edit',
+        refresh: 'Refresh',
+        refreshed: 'State refreshed.',
+        darkMode: '🌙 Dark Mode',
+        lightMode: '☀ Light Mode',
+        none: 'None',
+        instantName: 'Temporary Profile',
+        instantSub: 'Ad-hoc, no save needed',
+        instantBanner: '<strong>Temporary Profile:</strong> Tick any items you need for a temporary session and click <strong>Apply Temporary</strong> without creating or modifying a saved profile.',
+        applyInstantBtn: 'Apply Temporary',
+        saveAsNewProfBtn: 'Save Selection as Profile...',
+        instantAppliedMsg: 'temporary profile applied.',
+        skillProfiles: 'Skill Profiles',
+        mcpProfiles: 'MCP Profiles',
+        mergeBtn: 'Merge',
+        mergeTip: 'Merge 2 or more profiles into one',
+        newBtn: '+ New',
+        activeBadge: 'ACTIVE',
+        activeNowBadge: 'ACTIVE NOW',
+        allCount: 'All',
+        activateBtn: 'Activate',
+        saveBtn: 'Save',
+        saveActivateBtn: 'Save & Activate',
+        cloneBtn: 'Clone',
+        deleteProfileBtn: 'Delete Profile',
+        unsavedBadge: 'Modified',
+        profileDescPlaceholder: 'Profile description...',
+        allBanner: "The <strong>'all'</strong> profile activates every installed skill (*) automatically. Click <strong>Clone</strong> above to create a customizable copy.",
+        noSkillProfiles: 'No skill profiles yet. Click "+ New" on the left to create one.',
+        noMcpProfiles: 'No MCP profiles found. Click "+ New" on the left to create one.',
+        skillSearchPlaceholder: 'Search skill name or description... (click any card to view details on the right)',
+        mcpSearchPlaceholder: 'Search MCP server or description... (click any card to view details on the right)',
+        filterAll: 'All',
+        filterSelected: 'Selected',
+        filterUnselected: 'Unselected',
+        filterActiveDisk: 'Active on Disk',
+        selectVisible: 'Select Visible',
+        clearVisible: 'Clear Visible',
+        noMatchingSkills: 'No skills match your current search or filter.',
+        noMatchingMcp: 'No matching MCP servers found.',
+        statusActiveDisk: 'Active on Disk',
+        statusVault: 'In Vault',
+        statusConflict: 'Conflict',
+        statusActiveMcp: 'Active',
+        statusPassiveMcp: 'Inactive',
+        closeDetailTip: 'Close details',
+        selectedInProfileBtn: '✓ Selected (Remove)',
+        addToProfileBtn: '+ Add to Selection',
+        editInLibraryBtn: 'Edit in Library',
+        fullDescription: 'Full Description',
+        noSkillDesc: 'No SKILL.md description found for this skill.',
+        skillMdContent: 'SKILL.md Content',
+        maskedJsonLabel: 'Configuration Preview (Secrets Masked)',
+        loading: 'Loading...',
+        emptySkillMd: '(SKILL.md is empty)',
+        editServerLibBtn: 'Manage Server Library',
+        serverCountUnit: 'servers',
+        emptyConfig: '(empty config)',
+        libPacksTab: 'Packs',
+        libMcpHeader: 'MCP Library',
+        libSkillHeader: 'Skill Library',
+        libPacksHeader: 'Curated Skill Packs',
+        addServerBtn: '+ Add Server',
+        searchServer: 'Search server...',
+        searchSkill: 'Search skill...',
+        selectMcpHint: 'Select an MCP server on the left to edit, or click <strong>+ Add Server</strong>.',
+        selectSkillHint: 'Select a skill on the left to inspect or edit its SKILL.md.',
+        inActiveConfig: 'In Active Config',
+        saveConfigBtn: 'Save Configuration',
+        mcpJsonLabel: 'Server JSON Configuration (command/args/env or url)',
+        deleteFromLibTitle: 'Delete from Library',
+        deleteMcpDesc: 'will be removed from the global MCP server library.',
+        saveSkillMdBtn: 'Save SKILL.md',
+        locationPrefix: 'Path',
+        skillMdLabel: 'SKILL.md File Content (Frontmatter & Instructions)',
+        archiveSkillTitle: 'Remove from Library (Safe Archive)',
+        archiveSkillDesc: 'Moves the skill directory safely into backups/deleted_skills/ instead of permanent deletion.',
+        archiveSkillBtn: 'Archive & Remove',
+        packsIntro: 'Install popular open-source skill suites directly from their official upstream GitHub repositories—always up-to-date and license-clean.',
+        copyCmdBtn: 'Copy Install Command',
+        openRepoBtn: 'Official GitHub Repo ↗',
+        cmdCopied: 'Install command copied to clipboard!',
+        cancelBtn: 'Cancel',
+        createBtn: 'Create',
+        createActivateBtn: 'Create & Activate',
+        cloneTitlePrefix: 'Clone Profile:',
+        newSkillProfTitle: 'Create New Skill Profile',
+        newMcpProfTitle: 'Create New MCP Profile',
+        profNameLabel: 'Profile Name (letters, digits, - or _)',
+        descOptLabel: 'Description (optional)',
+        descOptPlaceholder: 'What is this profile used for?',
+        enterProfNameErr: 'Please enter a profile name.',
+        mergeModalTitle: 'Merge Skill Profiles',
+        newProfNameLabel: 'New Profile Name',
+        mergeSourcesLabel: 'Profiles to Merge (pick at least 2)',
+        autoDescPlaceholder: 'Left blank for automatic summary',
+        addMcpModalTitle: 'Add New MCP Server',
+        serverNameLabel: 'Server Name',
+        connTypeLabel: 'Transport Type',
+        connHttp: 'Remote HTTP (Streamable HTTP URL)',
+        connStdio: 'Local Command (Stdio)',
+        connJson: 'Paste Raw JSON',
+        serverUrlLabel: 'Server URL',
+        cmdLabel: 'Command',
+        argsLabel: 'Arguments (one per line)',
+        rawJsonLabel: 'Server JSON Object',
+        addToLibBtn: 'Add to Library',
+        confirmDeleteProfile: '— are you sure you want to delete this profile?',
+        confirmDeleteMcpLib: '— remove permanently from MCP library?',
+        confirmArchiveSkill: '— remove skill and archive it safely to backups/deleted_skills?',
+        savedMsg: 'saved.',
+        savedActivatedMsg: 'saved and activated.',
+        deletedMsg: 'deleted.',
+        createdMsg: 'created.',
+        archivedMsg: 'safely moved to backup archive.',
+      },
+    };
+
+    const ui = {
+      tab: 'skills',
+      edition: 'tr',
+      lang: localStorage.getItem('switch_ui_lang') || 'tr',
+      theme: localStorage.getItem('switch_ui_theme') || 'dark',
+      state: null,
+
+      detailLangMode: 'auto',
+
+      selectedSkillProfile: null,
+      draftSkills: new Set(),
+      draftSkillDesc: '',
+      skillDirty: false,
+      skillSearch: '',
+      skillCategory: 'ALL',
+      skillStatusFilter: 'all',
+      inspectedSkillId: null,
+      skillDetailCache: {},
+
+      selectedMcpProfile: null,
+      draftMcpServers: new Set(),
+      mcpDirty: false,
+      mcpSearch: '',
+      inspectedMcpName: null,
+
+      libSection: 'mcp',
+      libSearch: '',
+      libSelectedMcp: null,
+      libMcpJsonDraft: '',
+      libMcpCache: {},
+      libMcpLoading: false,
+      libSelectedSkill: null,
+      libSkillMdDraft: '',
+      libSkillLoading: false,
+    };
+
+    function t(key) {
+      return I18N[ui.lang]?.[key] ?? I18N.en[key] ?? key;
+    }
+
+    function catLabel(catKey) {
+      if (catKey === 'ALL') return t('filterAll');
+      const map = ui.state?.skills?.categories?.[catKey];
+      return map?.[ui.lang] || catKey;
+    }
+
+    function itemDesc(item, langOverride = null) {
+      const target = langOverride || ui.lang;
+      return item?.descriptions?.[target] || item?.descriptions?.en || item?.descriptions?.tr || item?.description || '';
+    }
+
+    function displayProfileLabel(profName) {
+      return profName === INSTANT_ID ? t('instantName') : profName;
+    }
+
+    function applyEditionRules(edition) {
+      ui.edition = edition === 'en' ? 'en' : 'tr';
+      const topSwitch = document.getElementById('topbar-lang-switch');
+      if (ui.edition === 'en') {
+        if (topSwitch) topSwitch.style.display = 'none';
+        ui.lang = 'en';
+        ui.detailLangMode = 'en';
+      } else {
+        if (topSwitch) topSwitch.style.display = 'inline-flex';
+      }
+      setLang(ui.lang, false);
+    }
+
+    function setLang(lang, shouldRender = true) {
+      if (ui.edition === 'en') {
+        ui.lang = 'en';
+      } else {
+        ui.lang = lang === 'en' ? 'en' : 'tr';
+        localStorage.setItem('switch_ui_lang', ui.lang);
+      }
+      document.documentElement.setAttribute('lang', ui.lang);
+      document.getElementById('lang-tr').classList.toggle('active', ui.lang === 'tr');
+      document.getElementById('lang-en').classList.toggle('active', ui.lang === 'en');
+      document.getElementById('lbl-tab-skills').textContent = t('tabSkills');
+      document.getElementById('lbl-tab-mcp').textContent = t('tabMcp');
+      document.getElementById('lbl-tab-library').textContent = t('tabLibrary');
+      document.getElementById('refresh-btn').textContent = t('refresh');
+      applyTheme(ui.theme);
+
+      if (ui.state && !ui.skillDirty) syncSkillDraft();
+      if (ui.state) updateTopPills();
+      if (shouldRender) render();
+    }
+
+    function applyTheme(theme) {
+      ui.theme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', ui.theme);
+      localStorage.setItem('switch_ui_theme', ui.theme);
+      const btn = document.getElementById('theme-btn');
+      if (btn) {
+        btn.textContent = ui.theme === 'light' ? t('darkMode') : t('lightMode');
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(ui.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function setDetailLangMode(mode) {
+      if (ui.edition === 'en') return;
+      ui.detailLangMode = mode;
+      render();
+    }
+
+    function effectiveDetailLang() {
+      if (ui.edition === 'en') return 'en';
+      return ui.detailLangMode === 'auto' ? ui.lang : ui.detailLangMode;
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escJs(str) {
+      return esc(
+        String(str ?? '')
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'")
+          .replace(/\r/g, '\\r')
+          .replace(/\n/g, '\\n')
+      );
+    }
+
+    function alphaCmp(a, b) {
+      return String(a).localeCompare(String(b), 'en', { sensitivity: 'base' });
+    }
+
+    function toast(msg, type = 'ok') {
+      const wrap = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    async function copyText(txt) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast(t('cmdCopied'));
+      } catch (_) {
+        toast(txt);
+      }
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function updateTopPills() {
+      if (!ui.state) return;
+      const sk = ui.state.skills;
+      const mc = ui.state.mcp;
+      document.getElementById('badge-skills-total').textContent = sk.totalCount;
+      document.getElementById('badge-mcp-total').textContent = mc.totalServers;
+      const skLabel = sk.currentProfile ? displayProfileLabel(sk.currentProfile) : t('none');
+      const mcLabel = mc.currentProfile ? displayProfileLabel(mc.currentProfile) : t('none');
+      document.getElementById('hdr-skill-active').textContent = `${skLabel} (${sk.activeCount})`;
+      document.getElementById('hdr-mcp-active').textContent = `${mcLabel} (${mc.activeCount})`;
+    }
+
+    function applyState(newState, keepSelection = true) {
+      ui.state = newState;
+      applyEditionRules(newState.edition || 'tr');
+
+      const sk = newState.skills;
+      const mc = newState.mcp;
+      updateTopPills();
+
+      if (ui.inspectedSkillId && !sk.skills.some(s => s.id === ui.inspectedSkillId)) {
+        ui.inspectedSkillId = null;
+      }
+      if (ui.inspectedMcpName && !mc.servers.some(s => s.name === ui.inspectedMcpName)) {
+        ui.inspectedMcpName = null;
+      }
+
+      const skillNames = sk.profiles.map(p => p.name);
+      const validSkillSel = ui.selectedSkillProfile === INSTANT_ID || skillNames.includes(ui.selectedSkillProfile);
+      if (!keepSelection || !validSkillSel) {
+        const initial = sk.currentProfile === INSTANT_ID
+          ? INSTANT_ID
+          : (sk.currentProfile && skillNames.includes(sk.currentProfile) ? sk.currentProfile : INSTANT_ID);
+        selectSkillProfile(initial, false);
+      } else if (!ui.skillDirty) {
+        syncSkillDraft();
+      }
+
+      const mcpNames = mc.profiles.map(p => p.name);
+      const validMcpSel = ui.selectedMcpProfile === INSTANT_ID || mcpNames.includes(ui.selectedMcpProfile);
+      if (!keepSelection || !validMcpSel) {
+        const initial = mc.currentProfile === INSTANT_ID
+          ? INSTANT_ID
+          : (mc.currentProfile && mcpNames.includes(mc.currentProfile) ? mc.currentProfile : INSTANT_ID);
+        selectMcpProfile(initial, false);
+      } else if (!ui.mcpDirty) {
+        syncMcpDraft();
+      }
+
+      const srvNames = mc.servers.map(s => s.name);
+      if (!ui.libSelectedMcp || !srvNames.includes(ui.libSelectedMcp)) {
+        ui.libSelectedMcp = srvNames[0] || null;
+        ui.libMcpJsonDraft = ui.libSelectedMcp && ui.libMcpCache[ui.libSelectedMcp]
+          ? JSON.stringify(ui.libMcpCache[ui.libSelectedMcp], null, 2)
+          : '';
+      }
+      const allSkillIds = sk.skills.map(s => s.id);
+      if (!ui.libSelectedSkill || !allSkillIds.includes(ui.libSelectedSkill)) {
+        ui.libSelectedSkill = allSkillIds[0] || null;
+      }
+
+      render();
+      if (ui.tab === 'library' && ui.libSection === 'mcp' && ui.libSelectedMcp && !ui.libMcpCache[ui.libSelectedMcp]) {
+        selectLibraryMcp(ui.libSelectedMcp);
+      }
+    }
+
+    async function loadState(notify = false) {
+      try {
+        const data = await api('/api/state');
+        applyState(data, true);
+        if (notify) toast(t('refreshed'));
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function switchTab(tab) {
+      ui.tab = tab;
+      document.getElementById('tab-skills').classList.toggle('active', tab === 'skills');
+      document.getElementById('tab-mcp').classList.toggle('active', tab === 'mcp');
+      document.getElementById('tab-library').classList.toggle('active', tab === 'library');
+      if (tab === 'library' && ui.libSection === 'skills' && ui.libSelectedSkill) {
+        selectLibrarySkill(ui.libSelectedSkill);
+        return;
+      }
+      if (tab === 'library' && ui.libSection === 'mcp' && ui.libSelectedMcp) {
+        selectLibraryMcp(ui.libSelectedMcp);
+        return;
+      }
+      render();
+    }
+
+    function getSkillProfileObj(name) {
+      if (name === INSTANT_ID) {
+        const sk = ui.state?.skills;
+        return {
+          name: INSTANT_ID,
+          isInstant: true,
+          isWildcard: false,
+          isActive: sk?.currentProfile === INSTANT_ID,
+        };
+      }
+      return ui.state?.skills.profiles.find(p => p.name === name) || null;
+    }
+
+    function syncSkillDraft() {
+      if (ui.selectedSkillProfile === INSTANT_ID) {
+        const activeIds = (ui.state?.skills.skills || [])
+          .filter(s => s.status === 'active')
+          .map(s => s.id);
+        ui.draftSkills = new Set(activeIds);
+        ui.draftSkillDesc = '';
+        ui.skillDirty = false;
+        return;
+      }
+      const p = getSkillProfileObj(ui.selectedSkillProfile);
+      ui.draftSkills = new Set(p ? p.skills : []);
+      ui.draftSkillDesc = p ? itemDesc(p) : '';
+      ui.skillDirty = false;
+    }
+
+    function selectSkillProfile(name, shouldRender = true) {
+      ui.selectedSkillProfile = name;
+      syncSkillDraft();
+      if (shouldRender) render();
+    }
+
+    function toggleSkillItem(skillId) {
+      const p = getSkillProfileObj(ui.selectedSkillProfile);
+      if (!p || p.isWildcard) return;
+      if (ui.draftSkills.has(skillId)) ui.draftSkills.delete(skillId);
+      else ui.draftSkills.add(skillId);
+      ui.skillDirty = true;
+      render();
+    }
+
+    async function applyInstantSkills() {
+      try {
+        const res = await api('/api/skills/apply-instant', {
+          method: 'POST',
+          body: JSON.stringify({ skills: Array.from(ui.draftSkills) }),
+        });
+        ui.skillDirty = false;
+        applyState(res.state, true);
+        const a = res.activation;
+        toast(`${t('instantName')}: ${t('instantAppliedMsg')} (+${a.activated.length} / -${a.vaulted.length})`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function inspectSkill(skillId) {
+      if (ui.inspectedSkillId === skillId) {
+        ui.inspectedSkillId = null;
+        render();
+        return;
+      }
+      ui.inspectedSkillId = skillId;
+      ui.detailLangMode = 'auto';
+      render();
+      if (!ui.skillDetailCache[skillId]) {
+        try {
+          const detail = await api(`/api/skills/detail/${encodeURIComponent(skillId)}`);
+          ui.skillDetailCache[skillId] = detail;
+          if (ui.inspectedSkillId === skillId) render();
+        } catch (_) {}
+      }
+    }
+
+    function closeSkillDetail() {
+      ui.inspectedSkillId = null;
+      render();
+    }
+
+    function jumpToSkillInLibrary(skillId) {
+      ui.libSection = 'skills';
+      ui.tab = 'library';
+      document.getElementById('tab-skills').classList.remove('active');
+      document.getElementById('tab-mcp').classList.remove('active');
+      document.getElementById('tab-library').classList.add('active');
+      selectLibrarySkill(skillId);
+    }
+
+    function getFilteredAndSortedSkills() {
+      const all = ui.state?.skills.skills || [];
+      const prof = getSkillProfileObj(ui.selectedSkillProfile);
+      const isWild = Boolean(prof?.isWildcard);
+      const q = ui.skillSearch.trim().toLowerCase();
+
+      const filtered = all.filter(s => {
+        const checked = isWild || ui.draftSkills.has(s.id);
+        if (ui.skillCategory !== 'ALL' && s.category !== ui.skillCategory) return false;
+        if (ui.skillStatusFilter === 'selected' && !checked) return false;
+        if (ui.skillStatusFilter === 'unselected' && checked) return false;
+        if (ui.skillStatusFilter === 'active_now' && s.status !== 'active') return false;
+        if (q) {
+          const hay = ui.edition === 'en'
+            ? `${s.id} ${s.name} ${s.descriptions?.en || ''} ${catLabel(s.category)}`.toLowerCase()
+            : `${s.id} ${s.name} ${s.descriptions?.tr || ''} ${s.descriptions?.en || ''} ${catLabel(s.category)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const aChecked = isWild || ui.draftSkills.has(a.id);
+        const bChecked = isWild || ui.draftSkills.has(b.id);
+        if (aChecked !== bChecked) return aChecked ? -1 : 1;
+        return alphaCmp(a.id, b.id);
+      });
+
+      return filtered;
+    }
+
+    function bulkSkills(selectAll) {
+      const p = getSkillProfileObj(ui.selectedSkillProfile);
+      if (!p || p.isWildcard) return;
+      const visible = getFilteredAndSortedSkills();
+      for (const s of visible) {
+        if (selectAll) ui.draftSkills.add(s.id);
+        else ui.draftSkills.delete(s.id);
+      }
+      ui.skillDirty = true;
+      render();
+    }
+
+    async function saveSkillProfile(activate = false) {
+      const p = getSkillProfileObj(ui.selectedSkillProfile);
+      if (!p || p.isInstant) return;
+      try {
+        const res = await api('/api/skills/profiles', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: p.name,
+            skills: p.isWildcard ? ['*'] : Array.from(ui.draftSkills),
+            description: ui.draftSkillDesc,
+            activate,
+          }),
+        });
+        ui.skillDirty = false;
+        applyState(res.state, true);
+        toast(`'${p.name}' ${activate ? t('savedActivatedMsg') : t('savedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function activateSkillProfile(name) {
+      try {
+        const res = await api('/api/skills/profiles/activate', {
+          method: 'POST',
+          body: JSON.stringify({ name }),
+        });
+        applyState(res.state, true);
+        const a = res.activation;
+        toast(`'${name}' (+${a.activated.length} / -${a.vaulted.length})`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function deleteSkillProfile(name) {
+      if (!confirm(`'${name}' ${t('confirmDeleteProfile')}`)) return;
+      try {
+        const res = await api(`/api/skills/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        ui.skillDirty = false;
+        applyState(res.state, false);
+        toast(`'${name}' ${t('deletedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function getMcpProfileObj(name) {
+      if (name === INSTANT_ID) {
+        const mc = ui.state?.mcp;
+        return {
+          name: INSTANT_ID,
+          isInstant: true,
+          isActive: mc?.currentProfile === INSTANT_ID,
+        };
+      }
+      return ui.state?.mcp.profiles.find(p => p.name === name) || null;
+    }
+
+    function syncMcpDraft() {
+      if (ui.selectedMcpProfile === INSTANT_ID) {
+        ui.draftMcpServers = new Set(ui.state?.mcp.activeServers || []);
+        ui.mcpDirty = false;
+        return;
+      }
+      const p = getMcpProfileObj(ui.selectedMcpProfile);
+      ui.draftMcpServers = new Set(p ? p.servers : []);
+      ui.mcpDirty = false;
+    }
+
+    function selectMcpProfile(name, shouldRender = true) {
+      ui.selectedMcpProfile = name;
+      syncMcpDraft();
+      if (shouldRender) render();
+    }
+
+    function toggleMcpServer(serverName) {
+      if (!ui.selectedMcpProfile) return;
+      if (ui.draftMcpServers.has(serverName)) ui.draftMcpServers.delete(serverName);
+      else ui.draftMcpServers.add(serverName);
+      ui.mcpDirty = true;
+      render();
+    }
+
+    async function applyInstantMcp() {
+      try {
+        const res = await api('/api/mcp/apply-instant', {
+          method: 'POST',
+          body: JSON.stringify({ servers: Array.from(ui.draftMcpServers) }),
+        });
+        ui.mcpDirty = false;
+        applyState(res.state, true);
+        toast(`${t('instantName')}: ${t('instantAppliedMsg')} (${res.activation.servers.length})`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function inspectMcp(serverName) {
+      if (ui.inspectedMcpName === serverName) {
+        ui.inspectedMcpName = null;
+      } else {
+        ui.inspectedMcpName = serverName;
+        ui.detailLangMode = 'auto';
+      }
+      render();
+    }
+
+    async function saveMcpProfile(activate = false) {
+      if (!ui.selectedMcpProfile || ui.selectedMcpProfile === INSTANT_ID) return;
+      try {
+        const res = await api('/api/mcp/profiles', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: ui.selectedMcpProfile,
+            servers: Array.from(ui.draftMcpServers),
+            activate,
+          }),
+        });
+        ui.mcpDirty = false;
+        applyState(res.state, true);
+        toast(`'${ui.selectedMcpProfile}' ${activate ? t('savedActivatedMsg') : t('savedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function activateMcpProfile(name) {
+      try {
+        const res = await api('/api/mcp/profiles/activate', {
+          method: 'POST',
+          body: JSON.stringify({ name }),
+        });
+        applyState(res.state, true);
+        toast(`MCP '${name}' (${res.activation.servers.length})`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function deleteMcpProfile(name) {
+      if (!confirm(`'${name}' ${t('confirmDeleteProfile')}`)) return;
+      try {
+        const res = await api(`/api/mcp/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        ui.mcpDirty = false;
+        applyState(res.state, false);
+        toast(`'${name}' ${t('deletedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function jumpToMcpInLibrary(name) {
+      ui.libSection = 'mcp';
+      ui.tab = 'library';
+      document.getElementById('tab-skills').classList.remove('active');
+      document.getElementById('tab-mcp').classList.remove('active');
+      document.getElementById('tab-library').classList.add('active');
+      selectLibraryMcp(name);
+    }
+
+    function switchLibSection(sec) {
+      ui.libSection = sec;
+      ui.libSearch = '';
+      if (sec === 'skills' && ui.libSelectedSkill) {
+        selectLibrarySkill(ui.libSelectedSkill);
+        return;
+      }
+      if (sec === 'mcp' && ui.libSelectedMcp) {
+        selectLibraryMcp(ui.libSelectedMcp);
+        return;
+      }
+      render();
+    }
+
+    async function selectLibraryMcp(name) {
+      ui.libSelectedMcp = name;
+      if (ui.libMcpCache[name]) {
+        ui.libMcpJsonDraft = JSON.stringify(ui.libMcpCache[name], null, 2);
+        ui.libMcpLoading = false;
+        render();
+        return;
+      }
+      ui.libMcpLoading = true;
+      render();
+      try {
+        const detail = await api(`/api/mcp/servers/${encodeURIComponent(name)}`);
+        ui.libMcpCache[name] = detail.config;
+        ui.libMcpJsonDraft = JSON.stringify(detail.config, null, 2);
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        ui.libMcpLoading = false;
+        render();
+      }
+    }
+
+    async function saveLibraryMcpServer() {
+      if (!ui.libSelectedMcp) return;
+      try {
+        const parsed = JSON.parse(document.getElementById('lib-mcp-json').value);
+        const res = await api('/api/mcp/servers', {
+          method: 'POST',
+          body: JSON.stringify({ name: ui.libSelectedMcp, config: parsed }),
+        });
+        ui.libMcpCache[ui.libSelectedMcp] = parsed;
+        ui.libMcpJsonDraft = JSON.stringify(parsed, null, 2);
+        applyState(res.state, true);
+        render();
+        toast(`'${ui.libSelectedMcp}' ${t('savedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function deleteLibraryMcpServer(name) {
+      if (!confirm(`'${name}' ${t('confirmDeleteMcpLib')}`)) return;
+      try {
+        const res = await api(`/api/mcp/servers/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        delete ui.libMcpCache[name];
+        ui.libSelectedMcp = null;
+        applyState(res.state, true);
+        toast(`'${name}' ${t('deletedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function selectLibrarySkill(skillId) {
+      ui.libSelectedSkill = skillId;
+      ui.libSkillLoading = true;
+      render();
+      try {
+        const detail = await api(`/api/skills/detail/${encodeURIComponent(skillId)}`);
+        ui.skillDetailCache[skillId] = detail;
+        ui.libSkillMdDraft = detail.content || '';
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        ui.libSkillLoading = false;
+        render();
+      }
+    }
+
+    async function saveLibrarySkillMd() {
+      if (!ui.libSelectedSkill) return;
+      const content = document.getElementById('lib-skill-md').value;
+      try {
+        const res = await api(`/api/skills/detail/${encodeURIComponent(ui.libSelectedSkill)}`, {
+          method: 'PUT',
+          body: JSON.stringify({ content }),
+        });
+        ui.skillDetailCache[ui.libSelectedSkill] = res.detail;
+        ui.libSkillMdDraft = res.detail.content;
+        applyState(res.state, true);
+        toast(`'${ui.libSelectedSkill}/SKILL.md' ${t('savedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function archiveLibrarySkill(skillId) {
+      if (!confirm(`'${skillId}' ${t('confirmArchiveSkill')}`)) return;
+      try {
+        const res = await api(`/api/skills/library/${encodeURIComponent(skillId)}`, { method: 'DELETE' });
+        delete ui.skillDetailCache[skillId];
+        ui.libSelectedSkill = null;
+        applyState(res.state, true);
+        if (ui.libSelectedSkill) selectLibrarySkill(ui.libSelectedSkill);
+        toast(`'${skillId}' ${t('archivedMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function openNewProfileModal(kind, cloneFrom = null) {
+      const isSkill = kind === 'skills';
+      const title = cloneFrom && cloneFrom !== INSTANT_ID
+        ? `${t('cloneTitlePrefix')} '${cloneFrom}'`
+        : (isSkill ? t('newSkillProfTitle') : t('newMcpProfTitle'));
+      openModal(`
+        <div class="modal-title">${esc(title)}</div>
+        <div class="field">
+          <label>${esc(t('profNameLabel'))}</label>
+          <input class="input" id="m-name" placeholder="gamedev-full" autofocus />
+        </div>
+        ${isSkill ? `
+          <div class="field">
+            <label>${esc(t('descOptLabel'))}</label>
+            <input class="input" id="m-desc" placeholder="${esc(t('descOptPlaceholder'))}" />
+          </div>
+        ` : ''}
+        <div class="modal-actions">
+          <button class="btn" onclick="closeModal()">${esc(t('cancelBtn'))}</button>
+          <button class="btn btn-primary" onclick="submitNewProfile('${kind}', ${cloneFrom ? `'${escJs(cloneFrom)}'` : 'null'})">${esc(t('createBtn'))}</button>
+        </div>
+      `);
+    }
+
+    async function submitNewProfile(kind, cloneFrom) {
+      const name = document.getElementById('m-name').value.trim();
+      if (!name) return toast(t('enterProfNameErr'), 'err');
+      try {
+        if (kind === 'skills') {
+          const desc = document.getElementById('m-desc')?.value.trim() || '';
+          let skills = [];
+          if (cloneFrom === INSTANT_ID) {
+            skills = Array.from(ui.draftSkills);
+          } else if (cloneFrom) {
+            const src = getSkillProfileObj(cloneFrom);
+            skills = src?.isWildcard
+              ? ui.state.skills.skills.map(s => s.id)
+              : [...(src?.skills || [])];
+          }
+          const res = await api('/api/skills/profiles', {
+            method: 'POST',
+            body: JSON.stringify({ name, skills, description: desc }),
+          });
+          closeModal();
+          ui.selectedSkillProfile = res.saved.name;
+          ui.skillDirty = false;
+          applyState(res.state, true);
+          syncSkillDraft();
+          render();
+          toast(`'${res.saved.name}' ${t('createdMsg')}`);
+        } else {
+          let servers = [];
+          if (cloneFrom === INSTANT_ID) {
+            servers = Array.from(ui.draftMcpServers);
+          } else if (cloneFrom) {
+            const src = getMcpProfileObj(cloneFrom);
+            servers = [...(src?.servers || [])];
+          }
+          const res = await api('/api/mcp/profiles', {
+            method: 'POST',
+            body: JSON.stringify({ name, servers }),
+          });
+          closeModal();
+          ui.selectedMcpProfile = res.saved.name;
+          ui.mcpDirty = false;
+          applyState(res.state, true);
+          syncMcpDraft();
+          render();
+          toast(`MCP '${res.saved.name}' ${t('createdMsg')}`);
+        }
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function openMergeSkillsModal() {
+      const profiles = (ui.state?.skills.profiles || []).filter(p => !p.isWildcard);
+      const listHtml = profiles.map(p => `
+        <div class="merge-item">
+          <label>
+            <input type="checkbox" class="merge-cb" value="${esc(p.name)}"
+              ${(p.name === 'gamedev-3d' || p.name === 'gamedev-code') ? 'checked' : ''} />
+            <span><strong>${esc(p.name)}</strong></span>
+          </label>
+          <span class="badge badge-muted">${p.count} skill</span>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="modal-title">${esc(t('mergeModalTitle'))}</div>
+        <div class="field">
+          <label>${esc(t('newProfNameLabel'))}</label>
+          <input class="input" id="merge-name" value="gamedev-full" />
+        </div>
+        <div class="field">
+          <label>${esc(t('mergeSourcesLabel'))}</label>
+          <div class="merge-list">${listHtml}</div>
+        </div>
+        <div class="field">
+          <label>${esc(t('descOptLabel'))}</label>
+          <input class="input" id="merge-desc" placeholder="${esc(t('autoDescPlaceholder'))}" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeModal()">${esc(t('cancelBtn'))}</button>
+          <button class="btn" onclick="submitMergeSkills(false)">${esc(t('createBtn'))}</button>
+          <button class="btn btn-green" onclick="submitMergeSkills(true)">${esc(t('createActivateBtn'))}</button>
+        </div>
+      `);
+    }
+
+    async function submitMergeSkills(activate) {
+      const name = document.getElementById('merge-name').value.trim();
+      const desc = document.getElementById('merge-desc').value.trim();
+      const sources = Array.from(document.querySelectorAll('.merge-cb:checked')).map(el => el.value);
+      try {
+        const res = await api('/api/skills/profiles/merge', {
+          method: 'POST',
+          body: JSON.stringify({ name, sources, description: desc, activate }),
+        });
+        closeModal();
+        ui.selectedSkillProfile = res.saved.name;
+        ui.skillDirty = false;
+        applyState(res.state, true);
+        syncSkillDraft();
+        render();
+        toast(`'${res.saved.name}' (${res.saved.skills.length} skill) ${activate ? t('savedActivatedMsg') : t('createdMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function openAddMcpServerModal() {
+      openModal(`
+        <div class="modal-title">${esc(t('addMcpModalTitle'))}</div>
+        <div class="field">
+          <label>${esc(t('serverNameLabel'))}</label>
+          <input class="input" id="ms-name" placeholder="context7" />
+        </div>
+        <div class="field">
+          <label>${esc(t('connTypeLabel'))}</label>
+          <select class="select" id="ms-type" onchange="toggleMcpFormType()">
+            <option value="http">${esc(t('connHttp'))}</option>
+            <option value="stdio">${esc(t('connStdio'))}</option>
+            <option value="json">${esc(t('connJson'))}</option>
+          </select>
+        </div>
+        <div id="ms-http-fields" class="field">
+          <label>${esc(t('serverUrlLabel'))}</label>
+          <input class="input" id="ms-url" placeholder="https://mcp.example.com/mcp" />
+        </div>
+        <div id="ms-stdio-fields" style="display:none; flex-direction:column; gap:10px;">
+          <div class="field">
+            <label>${esc(t('cmdLabel'))}</label>
+            <input class="input" id="ms-cmd" placeholder="npx" />
+          </div>
+          <div class="field">
+            <label>${esc(t('argsLabel'))}</label>
+            <textarea class="textarea" id="ms-args" style="min-height:70px" placeholder="-y&#10;@modelcontextprotocol/server-memory"></textarea>
+          </div>
+        </div>
+        <div id="ms-json-fields" class="field" style="display:none;">
+          <label>${esc(t('rawJsonLabel'))}</label>
+          <textarea class="textarea" id="ms-json" placeholder='{"command": "npx", "args": ["-y", "..."]}'></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeModal()">${esc(t('cancelBtn'))}</button>
+          <button class="btn btn-primary" onclick="submitNewMcpServer()">${esc(t('addToLibBtn'))}</button>
+        </div>
+      `);
+    }
+
+    function toggleMcpFormType() {
+      const tp = document.getElementById('ms-type').value;
+      document.getElementById('ms-http-fields').style.display = tp === 'http' ? 'flex' : 'none';
+      document.getElementById('ms-stdio-fields').style.display = tp === 'stdio' ? 'flex' : 'none';
+      document.getElementById('ms-json-fields').style.display = tp === 'json' ? 'flex' : 'none';
+    }
+
+    async function submitNewMcpServer() {
+      const name = document.getElementById('ms-name').value.trim();
+      const tp = document.getElementById('ms-type').value;
+      let config = {};
+      try {
+        if (tp === 'http') {
+          config = { url: document.getElementById('ms-url').value.trim() };
+        } else if (tp === 'stdio') {
+          const cmd = document.getElementById('ms-cmd').value.trim();
+          const args = document.getElementById('ms-args').value
+            .split('\n').map(l => l.trim()).filter(Boolean);
+          config = { command: cmd, args };
+        } else {
+          config = JSON.parse(document.getElementById('ms-json').value);
+        }
+        const res = await api('/api/mcp/servers', {
+          method: 'POST',
+          body: JSON.stringify({ name, config }),
+        });
+        closeModal();
+        ui.libSelectedMcp = res.saved.name;
+        ui.libMcpCache[res.saved.name] = res.saved.config;
+        ui.libMcpJsonDraft = JSON.stringify(res.saved.config, null, 2);
+        applyState(res.state, true);
+        render();
+        toast(`'${res.saved.name}' ${t('createdMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function renderDetailDescriptionBlock(descsObj, fallbackEmpty) {
+      if (ui.edition === 'en') {
+        const enOnly = descsObj?.en || descsObj?.tr || fallbackEmpty;
+        return `
+          <div>
+            <div class="detail-section-row">
+              <span class="detail-section-label">${esc(t('fullDescription'))}</span>
+            </div>
+            <div class="detail-desc">${esc(enOnly)}</div>
+          </div>
+        `;
+      }
+
+      const mode = effectiveDetailLang();
+      const trText = descsObj?.tr || descsObj?.en || fallbackEmpty;
+      const enText = descsObj?.en || descsObj?.tr || fallbackEmpty;
+      const bodyText = mode === 'en' ? enText : trText;
+
+      return `
+        <div>
+          <div class="detail-section-row">
+            <span class="detail-section-label">${esc(t('fullDescription'))}</span>
+            <div class="seg-switch" title="Açıklama Dili / Description Language">
+              <button class="seg-btn ${mode === 'tr' ? 'active' : ''}" onclick="setDetailLangMode('tr')">TR</button>
+              <button class="seg-btn ${mode === 'en' ? 'active' : ''}" onclick="setDetailLangMode('en')">EN</button>
+            </div>
+          </div>
+          <div class="detail-desc">${esc(bodyText)}</div>
+        </div>
+      `;
+    }
+
+    function render() {
+      if (!ui.state) return;
+      if (ui.tab === 'skills') renderSkillsTab();
+      else if (ui.tab === 'mcp') renderMcpTab();
+      else renderLibraryTab();
+    }
+
+    function renderSkillsTab() {
+      const sk = ui.state.skills;
+      const sidebar = document.getElementById('sidebar');
+      const main = document.getElementById('main');
+      const isInstantSelected = ui.selectedSkillProfile === INSTANT_ID;
+      const isInstantActive = sk.currentProfile === INSTANT_ID;
+
+      sidebar.innerHTML = `
+        <div class="profile-item instant-slot ${isInstantSelected ? 'selected' : ''}"
+             onclick="selectSkillProfile('${INSTANT_ID}')">
+          <div class="profile-row">
+            <span class="profile-name">${esc(t('instantName'))}</span>
+            ${isInstantActive ? `<span class="badge badge-green">${esc(t('activeBadge'))}</span>` : ''}
+          </div>
+          <div class="profile-meta">
+            <span>${esc(t('instantSub'))}</span>
+            <span class="badge badge-muted">${sk.activeCount}</span>
+          </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-head">
+          <span class="sidebar-title">${esc(t('skillProfiles'))} (${sk.profiles.length})</span>
+          <div class="sidebar-actions">
+            <button class="btn btn-sm" onclick="openMergeSkillsModal()" title="${esc(t('mergeTip'))}">${esc(t('mergeBtn'))}</button>
+            <button class="btn btn-sm btn-primary" onclick="openNewProfileModal('skills')">${esc(t('newBtn'))}</button>
+          </div>
+        </div>
+        <div class="profile-list">
+          ${sk.profiles.map(p => `
+            <div class="profile-item ${p.name === ui.selectedSkillProfile ? 'selected' : ''}"
+                 onclick="selectSkillProfile('${escJs(p.name)}')">
+              <div class="profile-row">
+                <span class="profile-name">${esc(p.name)}</span>
+                ${p.isActive ? `<span class="badge badge-green">${esc(t('activeBadge'))}</span>` : ''}
+              </div>
+              <div class="profile-meta">
+                <span>${p.isWildcard ? `${esc(t('allCount'))} (${p.count})` : `${p.count} skill`}</span>
+                ${!p.isActive ? `<button class="btn btn-sm" onclick="event.stopPropagation(); activateSkillProfile('${escJs(p.name)}')">${esc(t('activateBtn'))}</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const prof = getSkillProfileObj(ui.selectedSkillProfile);
+      if (!prof) {
+        main.innerHTML = `<div class="empty">${esc(t('noSkillProfiles'))}</div>`;
+        return;
+      }
+
+      const catCounts = { 'ALL': sk.skills.length };
+      for (const s of sk.skills) {
+        catCounts[s.category] = (catCounts[s.category] || 0) + 1;
+      }
+      const categories = ['ALL', ...Object.keys(catCounts).filter(c => c !== 'ALL').sort()];
+      const selectedCount = prof.isWildcard ? sk.totalCount : ui.draftSkills.size;
+      const inspectedObj = ui.inspectedSkillId
+        ? sk.skills.find(s => s.id === ui.inspectedSkillId) || null
+        : null;
+
+      main.innerHTML = `
+        <section class="panel-header">
+          <div class="panel-header-top">
+            <div class="panel-title-wrap">
+              <h1 class="panel-title">${esc(displayProfileLabel(prof.name))}</h1>
+              <span class="badge badge-accent">${selectedCount} / ${sk.totalCount} skill</span>
+              ${prof.isActive ? `<span class="badge badge-green">${esc(t('activeNowBadge'))}</span>` : ''}
+              ${ui.skillDirty ? `<span class="badge badge-amber">${esc(t('unsavedBadge'))}</span>` : ''}
+            </div>
+            <div class="panel-actions">
+              ${prof.isInstant ? `
+                <button class="btn btn-green" onclick="applyInstantSkills()">${esc(t('applyInstantBtn'))}</button>
+                <button class="btn" onclick="openNewProfileModal('skills', '${INSTANT_ID}')">${esc(t('saveAsNewProfBtn'))}</button>
+              ` : (!prof.isWildcard ? `
+                <button class="btn btn-primary" id="btn-save-skill" onclick="saveSkillProfile(false)" ${!ui.skillDirty ? 'disabled' : ''}>${esc(t('saveBtn'))}</button>
+                <button class="btn btn-green" onclick="saveSkillProfile(true)">${esc(t('saveActivateBtn'))}</button>
+                <button class="btn" onclick="openNewProfileModal('skills', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
+                ${prof.name !== 'all' ? `<button class="btn btn-danger" onclick="deleteSkillProfile('${escJs(prof.name)}')">${esc(t('deleteProfileBtn'))}</button>` : ''}
+              ` : `
+                <button class="btn btn-green" onclick="activateSkillProfile('${escJs(prof.name)}')">${esc(t('activateBtn'))}</button>
+                <button class="btn" onclick="openNewProfileModal('skills', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
+              `)}
+            </div>
+          </div>
+          ${prof.isInstant ? `
+            <div class="banner banner-amber"><span>${t('instantBanner')}</span></div>
+          ` : (!prof.isWildcard ? `
+            <input class="input desc-input" value="${esc(ui.draftSkillDesc)}"
+              placeholder="${esc(t('profileDescPlaceholder'))}"
+              oninput="ui.draftSkillDesc = this.value; ui.skillDirty = true; const b=document.getElementById('btn-save-skill'); if(b) b.disabled=false;" />
+          ` : `
+            <div class="banner"><span>${t('allBanner')}</span></div>
+          `)}
+        </section>
+
+        <section class="toolbar">
+          <div class="toolbar-row">
+            <input class="input search-input" id="skill-search-input" value="${esc(ui.skillSearch)}"
+              placeholder="${esc(t('skillSearchPlaceholder'))}"
+              oninput="ui.skillSearch = this.value; renderSkillsSplitOnly();" />
+            <div class="chips">
+              ${[
+                ['all', t('filterAll')],
+                ['selected', t('filterSelected')],
+                ['unselected', t('filterUnselected')],
+                ['active_now', t('filterActiveDisk')],
+              ].map(([k, lbl]) => `
+                <button class="chip ${ui.skillStatusFilter === k ? 'active' : ''}"
+                  onclick="ui.skillStatusFilter='${k}'; render();">${esc(lbl)}</button>
+              `).join('')}
+            </div>
+            ${!prof.isWildcard ? `
+              <button class="btn btn-sm" onclick="bulkSkills(true)">${esc(t('selectVisible'))}</button>
+              <button class="btn btn-sm" onclick="bulkSkills(false)">${esc(t('clearVisible'))}</button>
+            ` : ''}
+          </div>
+          <div class="chips">
+            ${categories.map(c => `
+              <button class="chip ${ui.skillCategory === c ? 'active' : ''}"
+                onclick="ui.skillCategory='${escJs(c)}'; render();">
+                ${esc(catLabel(c))} (${catCounts[c]})
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="content-split ${inspectedObj ? 'has-detail' : ''}" id="skills-split"></section>
+      `;
+
+      renderSkillsSplitOnly();
+    }
+
+    function renderSkillsSplitOnly() {
+      const split = document.getElementById('skills-split');
+      if (!split) return;
+      const prof = getSkillProfileObj(ui.selectedSkillProfile);
+      const sk = ui.state.skills;
+      const filtered = getFilteredAndSortedSkills();
+      const inspectedObj = ui.inspectedSkillId
+        ? sk.skills.find(s => s.id === ui.inspectedSkillId) || null
+        : null;
+
+      split.classList.toggle('has-detail', Boolean(inspectedObj));
+
+      const gridHtml = filtered.length
+        ? `<div class="grid">
+            ${filtered.map(s => {
+              const checked = prof.isWildcard || ui.draftSkills.has(s.id);
+              const isInspected = ui.inspectedSkillId === s.id;
+              const statusDot = s.status === 'active'
+                ? `<span class="dot"></span> ${esc(t('statusActiveDisk'))}`
+                : (s.status === 'conflict' ? `<span class="dot amber"></span> ${esc(t('statusConflict'))}` : `<span class="dot muted"></span> ${esc(t('statusVault'))}`);
+              return `
+                <div class="card ${checked ? 'checked' : ''} ${isInspected ? 'inspected' : ''}"
+                     onclick="inspectSkill('${escJs(s.id)}')">
+                  <div class="card-top">
+                    <div class="card-check-wrap">
+                      <span class="card-check-box" onclick="event.stopPropagation(); toggleSkillItem('${escJs(s.id)}')">
+                        <input type="checkbox" ${checked ? 'checked' : ''} ${prof.isWildcard ? 'disabled' : ''}
+                          onclick="event.stopPropagation(); toggleSkillItem('${escJs(s.id)}')" />
+                      </span>
+                      <span class="card-title">${esc(s.id)}</span>
+                    </div>
+                  </div>
+                  <div class="card-foot">
+                    <span>${statusDot}</span>
+                    <span class="badge badge-muted">${esc(catLabel(s.category))}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`
+        : `<div class="empty">${esc(t('noMatchingSkills'))}</div>`;
+
+      let detailHtml = '';
+      if (inspectedObj) {
+        const cached = ui.skillDetailCache[inspectedObj.id];
+        const checked = prof.isWildcard || ui.draftSkills.has(inspectedObj.id);
+        const descsObj = cached?.descriptions || inspectedObj.descriptions;
+        detailHtml = `
+          <aside class="detail-pane">
+            <div class="detail-head">
+              <div class="detail-title">${esc(inspectedObj.id)}</div>
+              <button class="btn btn-sm" onclick="closeSkillDetail()" title="${esc(t('closeDetailTip'))}">✕</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="badge badge-accent">${esc(catLabel(inspectedObj.category))}</span>
+              <span class="badge ${inspectedObj.status === 'active' ? 'badge-green' : 'badge-muted'}">
+                ${esc(inspectedObj.status === 'active' ? t('statusActiveDisk') : t('statusVault'))}
+              </span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${!prof.isWildcard ? `
+                <button class="btn btn-sm ${checked ? 'btn-primary' : ''}" onclick="toggleSkillItem('${escJs(inspectedObj.id)}')">
+                  ${esc(checked ? t('selectedInProfileBtn') : t('addToProfileBtn'))}
+                </button>
+              ` : ''}
+              <button class="btn btn-sm" onclick="jumpToSkillInLibrary('${escJs(inspectedObj.id)}')">
+                ${esc(t('editInLibraryBtn'))}
+              </button>
+            </div>
+            ${renderDetailDescriptionBlock(descsObj, t('noSkillDesc'))}
+            <div>
+              <div class="detail-section-label" style="margin-bottom:6px;">${esc(t('skillMdContent'))}</div>
+              <div class="detail-md">${cached ? esc(cached.content || t('emptySkillMd')) : esc(t('loading'))}</div>
+            </div>
+          </aside>
+        `;
+      }
+
+      split.innerHTML = gridHtml + detailHtml;
+    }
+
+    function renderMcpTab() {
+      const mc = ui.state.mcp;
+      const sidebar = document.getElementById('sidebar');
+      const main = document.getElementById('main');
+      const isInstantSelected = ui.selectedMcpProfile === INSTANT_ID;
+      const isInstantActive = mc.currentProfile === INSTANT_ID;
+
+      sidebar.innerHTML = `
+        <div class="profile-item instant-slot ${isInstantSelected ? 'selected' : ''}"
+             onclick="selectMcpProfile('${INSTANT_ID}')">
+          <div class="profile-row">
+            <span class="profile-name">${esc(t('instantName'))}</span>
+            ${isInstantActive ? `<span class="badge badge-green">${esc(t('activeBadge'))}</span>` : ''}
+          </div>
+          <div class="profile-meta">
+            <span>${esc(t('instantSub'))}</span>
+            <span class="badge badge-muted">${mc.activeCount}</span>
+          </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-head">
+          <span class="sidebar-title">${esc(t('mcpProfiles'))} (${mc.profiles.length})</span>
+          <div class="sidebar-actions">
+            <button class="btn btn-sm btn-primary" onclick="openNewProfileModal('mcp')">${esc(t('newBtn'))}</button>
+          </div>
+        </div>
+        <div class="profile-list">
+          ${mc.profiles.map(p => `
+            <div class="profile-item ${p.name === ui.selectedMcpProfile ? 'selected' : ''}"
+                 onclick="selectMcpProfile('${escJs(p.name)}')">
+              <div class="profile-row">
+                <span class="profile-name">${esc(p.name)}</span>
+                ${p.isActive ? `<span class="badge badge-green">${esc(t('activeBadge'))}</span>` : ''}
+              </div>
+              <div class="profile-meta">
+                <span>${p.count} ${esc(t('serverCountUnit'))}</span>
+                ${!p.isActive ? `<button class="btn btn-sm" onclick="event.stopPropagation(); activateMcpProfile('${escJs(p.name)}')">${esc(t('activateBtn'))}</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const prof = getMcpProfileObj(ui.selectedMcpProfile);
+      if (!prof) {
+        main.innerHTML = `<div class="empty">${esc(t('noMcpProfiles'))}</div>`;
+        return;
+      }
+
+      const q = ui.mcpSearch.trim().toLowerCase();
+      const filtered = mc.servers.filter(s => {
+        if (!q) return true;
+        const hay = ui.edition === 'en'
+          ? `${s.name} ${s.transport} ${s.descriptions?.en || ''}`.toLowerCase()
+          : `${s.name} ${s.transport} ${s.descriptions?.tr || ''} ${s.descriptions?.en || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      filtered.sort((a, b) => {
+        const aChecked = ui.draftMcpServers.has(a.name);
+        const bChecked = ui.draftMcpServers.has(b.name);
+        if (aChecked !== bChecked) return aChecked ? -1 : 1;
+        return alphaCmp(a.name, b.name);
+      });
+
+      const inspectedMcp = ui.inspectedMcpName
+        ? mc.servers.find(s => s.name === ui.inspectedMcpName) || null
+        : null;
+      const profDesc = prof.isInstant ? '' : itemDesc(prof);
+
+      let detailHtml = '';
+      if (inspectedMcp) {
+        const checked = ui.draftMcpServers.has(inspectedMcp.name);
+        const safeJson = inspectedMcp.maskedConfig || {};
+        detailHtml = `
+          <aside class="detail-pane">
+            <div class="detail-head">
+              <div class="detail-title">${esc(inspectedMcp.name)}</div>
+              <button class="btn btn-sm" onclick="ui.inspectedMcpName=null; render();" title="${esc(t('closeDetailTip'))}">✕</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="badge ${inspectedMcp.transport === 'http' ? 'badge-green' : 'badge-sky'}">${inspectedMcp.transport.toUpperCase()}</span>
+              <span class="badge ${inspectedMcp.isActiveNow ? 'badge-green' : 'badge-muted'}">
+                ${esc(inspectedMcp.isActiveNow ? t('statusActiveMcp') : t('statusPassiveMcp'))}
+              </span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm ${checked ? 'btn-primary' : ''}" onclick="toggleMcpServer('${escJs(inspectedMcp.name)}')">
+                ${esc(checked ? t('selectedInProfileBtn') : t('addToProfileBtn'))}
+              </button>
+              <button class="btn btn-sm" onclick="jumpToMcpInLibrary('${escJs(inspectedMcp.name)}')">
+                ${esc(t('editInLibraryBtn'))}
+              </button>
+            </div>
+            ${renderDetailDescriptionBlock(inspectedMcp.descriptions, '')}
+            <div>
+              <div class="detail-section-label" style="margin-bottom:6px;">${esc(t('maskedJsonLabel'))}</div>
+              <div class="detail-md">${esc(JSON.stringify(safeJson, null, 2))}</div>
+            </div>
+          </aside>
+        `;
+      }
+
+      main.innerHTML = `
+        <section class="panel-header">
+          <div class="panel-header-top">
+            <div class="panel-title-wrap">
+              <h1 class="panel-title">${esc(displayProfileLabel(prof.name))}</h1>
+              <span class="badge badge-accent">${ui.draftMcpServers.size} / ${mc.totalServers} ${esc(t('serverCountUnit'))}</span>
+              ${prof.isActive ? `<span class="badge badge-green">${esc(t('activeNowBadge'))}</span>` : ''}
+              ${ui.mcpDirty ? `<span class="badge badge-amber">${esc(t('unsavedBadge'))}</span>` : ''}
+            </div>
+            <div class="panel-actions">
+              ${prof.isInstant ? `
+                <button class="btn btn-green" onclick="applyInstantMcp()">${esc(t('applyInstantBtn'))}</button>
+                <button class="btn" onclick="openNewProfileModal('mcp', '${INSTANT_ID}')">${esc(t('saveAsNewProfBtn'))}</button>
+              ` : `
+                <button class="btn btn-primary" onclick="saveMcpProfile(false)" ${!ui.mcpDirty ? 'disabled' : ''}>${esc(t('saveBtn'))}</button>
+                <button class="btn btn-green" onclick="saveMcpProfile(true)">${esc(t('saveActivateBtn'))}</button>
+                <button class="btn" onclick="openNewProfileModal('mcp', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
+                <button class="btn btn-danger" onclick="deleteMcpProfile('${escJs(prof.name)}')">${esc(t('deleteProfileBtn'))}</button>
+              `}
+            </div>
+          </div>
+          ${mc.configWarning ? `<div class="banner banner-amber"><span>${esc(mc.configWarning)}</span></div>` : ''}
+          ${prof.isInstant ? `<div class="banner banner-amber"><span>${t('instantBanner')}</span></div>` : ''}
+          ${profDesc ? `<div style="font-size:13px; color:var(--text-muted);">${esc(profDesc)}</div>` : ''}
+        </section>
+
+        <section class="toolbar">
+          <div class="toolbar-row">
+            <input class="input search-input" value="${esc(ui.mcpSearch)}"
+              placeholder="${esc(t('mcpSearchPlaceholder'))}"
+              oninput="ui.mcpSearch = this.value; render();" />
+            <button class="btn" onclick="switchTab('library'); switchLibSection('mcp');">
+              ${esc(t('editServerLibBtn'))}
+            </button>
+          </div>
+        </section>
+
+        <section class="content-split ${inspectedMcp ? 'has-detail' : ''}">
+          <div class="grid">
+            ${filtered.length ? filtered.map(s => {
+              const checked = ui.draftMcpServers.has(s.name);
+              const isInspected = ui.inspectedMcpName === s.name;
+              return `
+                <div class="card ${checked ? 'checked' : ''} ${isInspected ? 'inspected' : ''}"
+                     onclick="inspectMcp('${escJs(s.name)}')">
+                  <div class="card-top">
+                    <div class="card-check-wrap">
+                      <span class="card-check-box" onclick="event.stopPropagation(); toggleMcpServer('${escJs(s.name)}')">
+                        <input type="checkbox" ${checked ? 'checked' : ''}
+                          onclick="event.stopPropagation(); toggleMcpServer('${escJs(s.name)}')" />
+                      </span>
+                      <span class="card-title">${esc(s.name)}</span>
+                    </div>
+                  </div>
+                  <div class="card-foot">
+                    <span>${s.isActiveNow ? `<span class="dot"></span> ${esc(t('statusActiveMcp'))}` : `<span class="dot muted"></span> ${esc(t('statusPassiveMcp'))}`}</span>
+                    <span class="badge ${s.transport === 'http' ? 'badge-green' : 'badge-sky'}">${s.transport.toUpperCase()}</span>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="empty" style="grid-column:1/-1;">${esc(t('noMatchingMcp'))}</div>`}
+          </div>
+          ${detailHtml}
+        </section>
+      `;
+    }
+
+    function renderLibraryTab() {
+      const sidebar = document.getElementById('sidebar');
+      const main = document.getElementById('main');
+      const mc = ui.state.mcp;
+      const sk = ui.state.skills;
+      const packs = ui.state.packs || [];
+      const sec = ui.libSection;
+
+      sidebar.innerHTML = `
+        <div class="chips" style="display:grid; grid-template-columns:1fr 1fr 1fr;">
+          <button class="chip ${sec === 'mcp' ? 'active' : ''}" style="text-align:center; padding:5px 6px;" onclick="switchLibSection('mcp')">
+            MCP (${mc.totalServers})
+          </button>
+          <button class="chip ${sec === 'skills' ? 'active' : ''}" style="text-align:center; padding:5px 6px;" onclick="switchLibSection('skills')">
+            Skills (${sk.totalCount})
+          </button>
+          <button class="chip ${sec === 'packs' ? 'active' : ''}" style="text-align:center; padding:5px 6px;" onclick="switchLibSection('packs')">
+            ${esc(t('libPacksTab'))}
+          </button>
+        </div>
+
+        ${sec !== 'packs' ? `
+          <div class="sidebar-head" style="margin-top:4px;">
+            <span class="sidebar-title">${esc(sec === 'mcp' ? t('libMcpHeader') : t('libSkillHeader'))}</span>
+            ${sec === 'mcp' ? `<button class="btn btn-sm btn-primary" onclick="openAddMcpServerModal()">${esc(t('addServerBtn'))}</button>` : ''}
+          </div>
+
+          <input class="input" value="${esc(ui.libSearch)}"
+            placeholder="${esc(sec === 'mcp' ? t('searchServer') : t('searchSkill'))}"
+            oninput="ui.libSearch = this.value; renderLibrarySidebarListOnly();" />
+
+          <div class="profile-list" id="lib-item-list"></div>
+        ` : `
+          <div class="sidebar-head" style="margin-top:4px;">
+            <span class="sidebar-title">${esc(t('libPacksHeader'))} (${packs.length})</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+            ${esc(t('packsIntro'))}
+          </div>
+        `}
+      `;
+
+      if (sec !== 'packs') renderLibrarySidebarListOnly();
+
+      if (sec === 'packs') {
+        main.innerHTML = `
+          <section class="panel-header">
+            <h1 class="panel-title">${esc(t('libPacksHeader'))}</h1>
+            <div style="font-size:13px; color:var(--text-muted);">${esc(t('packsIntro'))}</div>
+          </section>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            ${packs.map(pk => `
+              <div class="pack-card">
+                <div class="panel-header-top">
+                  <div class="panel-title-wrap">
+                    <strong style="font-size:16px;">${esc(pk.name?.[ui.lang] || pk.name?.en || pk.id)}</strong>
+                    <span class="badge badge-accent">${pk.count} skill</span>
+                  </div>
+                  <div class="panel-actions">
+                    <button class="btn btn-sm btn-primary" onclick="copyText('${escJs(pk.installCommand)}')">
+                      ${esc(t('copyCmdBtn'))}
+                    </button>
+                    <a class="btn btn-sm" href="${esc(pk.repo)}" target="_blank" rel="noopener noreferrer">
+                      ${esc(t('openRepoBtn'))}
+                    </a>
+                  </div>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+                  ${esc(pk.description?.[ui.lang] || pk.description?.en || '')}
+                </div>
+                <div class="mono-summary">${esc(pk.installCommand)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (sec === 'mcp') {
+        const srv = mc.servers.find(s => s.name === ui.libSelectedMcp);
+        if (!srv) {
+          main.innerHTML = `<div class="empty">${t('selectMcpHint')}</div>`;
+          return;
+        }
+        main.innerHTML = `
+          <section class="lib-editor">
+            <div class="panel-header-top">
+              <div class="panel-title-wrap">
+                <h1 class="panel-title">${esc(srv.name)}</h1>
+                <span class="badge ${srv.transport === 'http' ? 'badge-green' : 'badge-sky'}">${srv.transport.toUpperCase()}</span>
+                ${srv.isActiveNow ? `<span class="badge badge-green">${esc(t('inActiveConfig'))}</span>` : ''}
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-primary" onclick="saveLibraryMcpServer()" ${ui.libMcpLoading ? 'disabled' : ''}>${esc(t('saveConfigBtn'))}</button>
+              </div>
+            </div>
+
+            <div style="font-size:13px; color:var(--text-muted);">${esc(itemDesc(srv))}</div>
+
+            <div class="field">
+              <label>${esc(t('mcpJsonLabel'))}</label>
+              <textarea class="textarea" id="lib-mcp-json" style="min-height:220px;" ${ui.libMcpLoading ? 'disabled' : ''}>${ui.libMcpLoading ? esc(t('loading')) : esc(ui.libMcpJsonDraft)}</textarea>
+            </div>
+
+            <div class="danger-zone">
+              <div class="danger-zone-text">
+                <strong>${esc(t('deleteFromLibTitle'))}</strong>
+                <small>'${esc(srv.name)}' ${esc(t('deleteMcpDesc'))}</small>
+              </div>
+              <button class="btn btn-danger" onclick="deleteLibraryMcpServer('${escJs(srv.name)}')">
+                ${esc(t('deleteFromLibTitle'))}
+              </button>
+            </div>
+          </section>
+        `;
+      } else {
+        const skillObj = sk.skills.find(s => s.id === ui.libSelectedSkill);
+        if (!skillObj) {
+          main.innerHTML = `<div class="empty">${esc(t('selectSkillHint'))}</div>`;
+          return;
+        }
+        const detail = ui.skillDetailCache[skillObj.id];
+        main.innerHTML = `
+          <section class="lib-editor">
+            <div class="panel-header-top">
+              <div class="panel-title-wrap">
+                <h1 class="panel-title">${esc(skillObj.id)}</h1>
+                <span class="badge badge-accent">${esc(catLabel(skillObj.category))}</span>
+                <span class="badge ${skillObj.status === 'active' ? 'badge-green' : 'badge-muted'}">
+                  ${esc(skillObj.status === 'active' ? t('statusActiveDisk') : t('statusVault'))}
+                </span>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-primary" onclick="saveLibrarySkillMd()" ${ui.libSkillLoading ? 'disabled' : ''}>
+                  ${esc(t('saveSkillMdBtn'))}
+                </button>
+              </div>
+            </div>
+
+            <div style="font-size:13px; color:var(--text-muted);">${esc(itemDesc(skillObj))}</div>
+            ${detail?.path ? `<div class="mono-summary">${esc(t('locationPrefix'))}: ${esc(detail.path)}</div>` : ''}
+
+            <div class="field">
+              <label>${esc(t('skillMdLabel'))}</label>
+              <textarea class="textarea" id="lib-skill-md" style="min-height:360px;" ${ui.libSkillLoading ? 'disabled' : ''}>${
+                ui.libSkillLoading ? esc(t('loading')) : esc(ui.libSkillMdDraft)
+              }</textarea>
+            </div>
+
+            <div class="danger-zone">
+              <div class="danger-zone-text">
+                <strong>${esc(t('archiveSkillTitle'))}</strong>
+                <small>${esc(t('archiveSkillDesc'))}</small>
+              </div>
+              <button class="btn btn-danger" onclick="archiveLibrarySkill('${escJs(skillObj.id)}')">
+                ${esc(t('archiveSkillBtn'))}
+              </button>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    function renderLibrarySidebarListOnly() {
+      const listEl = document.getElementById('lib-item-list');
+      if (!listEl) return;
+      const isMcp = ui.libSection === 'mcp';
+      const q = ui.libSearch.trim().toLowerCase();
+
+      if (isMcp) {
+        const items = [...ui.state.mcp.servers]
+          .sort((a, b) => alphaCmp(a.name, b.name))
+          .filter(s => !q || `${s.name} ${itemDesc(s)}`.toLowerCase().includes(q));
+        listEl.innerHTML = items.map(s => `
+          <div class="profile-item ${s.name === ui.libSelectedMcp ? 'selected' : ''}"
+               onclick="selectLibraryMcp('${escJs(s.name)}')">
+            <div class="profile-row">
+              <span class="profile-name">${esc(s.name)}</span>
+              <span class="badge ${s.transport === 'http' ? 'badge-green' : 'badge-sky'}">${s.transport.toUpperCase()}</span>
+            </div>
+          </div>
+        `).join('') || `<div class="empty">${esc(t('noMatchingMcp'))}</div>`;
+      } else {
+        const items = [...ui.state.skills.skills]
+          .sort((a, b) => alphaCmp(a.id, b.id))
+          .filter(s => !q || `${s.id} ${catLabel(s.category)} ${itemDesc(s)}`.toLowerCase().includes(q));
+        listEl.innerHTML = items.map(s => `
+          <div class="profile-item ${s.id === ui.libSelectedSkill ? 'selected' : ''}"
+               onclick="selectLibrarySkill('${escJs(s.id)}')">
+            <div class="profile-row">
+              <span class="profile-name">${esc(s.id)}</span>
+            </div>
+            <div class="profile-meta">
+              <span>${esc(catLabel(s.category))}</span>
+              <span>${esc(s.status === 'active' ? t('statusActiveDisk') : t('statusVault'))}</span>
+            </div>
+          </div>
+        `).join('') || `<div class="empty">${esc(t('noMatchingSkills'))}</div>`;
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('modal-backdrop').classList.contains('open')) {
+          closeModal();
+        } else if (ui.inspectedSkillId) {
+          closeSkillDetail();
+        } else if (ui.inspectedMcpName) {
+          ui.inspectedMcpName = null;
+          render();
+        }
+      }
+    });
+
+    setLang(ui.lang, false);
+    loadState(false);
+  </script>
+</body>
+</html>

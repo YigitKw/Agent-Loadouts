@@ -1,0 +1,115 @@
+# Switch UI
+
+**English** | [Türkçe](README.tr.md)
+
+Switch UI is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent Skills and MCP server profiles. It runs on the Python 3.10+ standard library with zero third-party packages and works offline with Antigravity, Gemini CLI, `skill-switch`, and `mcp-switch`.
+
+## Quick Start
+
+### Download a Release Archive
+
+- [Switch UI v1.0.0 (English Edition .zip)](https://github.com/YigitKw/switch-ui/releases/download/v1.0.0/switch-ui-en-v1.0.0.zip)
+- [Switch UI v1.0.0 (Turkish Edition .zip)](https://github.com/YigitKw/switch-ui/releases/download/v1.0.0/switch-ui-tr-v1.0.0.zip)
+
+### Install with an AI Agent
+
+Download or clone this repository, open it in Antigravity, Claude Code, Cursor, or Codex, and send:
+
+> Read `AGENTS.md`, install Switch UI on this machine, and verify with `switch-ui --doctor`.
+
+### Install from a Terminal
+
+```bash
+git clone https://github.com/YigitKw/switch-ui.git
+cd switch-ui
+python -m pip install --no-deps --no-build-isolation -e .
+switch-ui
+```
+
+You can also install it in an isolated environment with `pipx install .` or `uv tool install .`. On Windows, double-click `Launch-SwitchUI.bat` (or `Launch-SwitchUI-EN.bat` for the English-only edition). On macOS and Linux, run `./launch-switch-ui.sh`.
+
+### CLI Commands
+
+```bash
+switch-ui                 # Start on 127.0.0.1:8765 and open the browser
+switch-ui-en              # Start in English-only mode (hides TR controls)
+switch-ui-tr              # Start in Turkish mode (includes TR/EN term toggle)
+switch-ui --port 9000     # Bind to a different localhost port
+switch-ui --no-open       # Start the server without opening a browser tab
+switch-ui --doctor        # Initialize starter profiles and print a JSON report
+switch-ui --list-packs    # Print curated upstream skill packs as JSON
+```
+
+## Using the Dashboard
+
+### First Run and Auto-Discovery
+
+Running `switch-ui` or `switch-ui --doctor` on a new machine scans your existing skills folder and `mcp_config.json`. It creates starter profiles (`default`, `all`, and `minimal`) without modifying or deleting your active setup. If `mcp_config.json` contains invalid JSON, Switch UI leaves it untouched and displays a warning banner instead of writing an empty configuration.
+
+### Skills and MCP Tabs
+
+- **Checked-first sorting:** Active items in the selected profile appear at the top (A to Z), followed by inactive items (A to Z).
+- **Split detail inspector:** Cards display full, untruncated names. Clicking a card opens a right-side pane showing its description, `SKILL.md` preview, or masked MCP configuration while reflowing the grid.
+- **Temporary Profile:** A dedicated slot at the top of both sidebars lets you apply ad-hoc skill or MCP combinations directly to disk without saving a profile file. You can promote a temporary selection into a saved profile at any time.
+- **Profile merging:** Combine two or more saved skill profiles into a new profile from the Skills sidebar.
+- **Editions and themes:** Switch between Dark and Light mode (persisted in `localStorage`). The Turkish edition includes a per-item `TR | EN` toggle inside the detail pane for checking technical terms. The English edition (`--edition en` or `switch-ui-en`) contains only English controls.
+
+### Library and Curated Packs Tab
+
+Destructive actions are removed from profile views and isolated inside **Library & Edit**:
+
+- **MCP Library:** Add servers (remote Streamable HTTP, local Stdio, or raw JSON), edit configurations, or remove servers from both the library and active config.
+- **Skill Library:** Inspect or edit any `SKILL.md` file directly. Removing a skill moves its directory into `backups/deleted_skills/` with a timestamp instead of deleting it permanently.
+- **Curated Packs:** Copy official install commands for upstream open-source skill suites (Blender, Unity, Superpowers, and Graphify) with direct links to their GitHub repositories.
+
+### Custom Directories
+
+By default, Switch UI manages `~/.gemini/config/skills/` and `~/.gemini/config/mcp_config.json`. To point it at another agent client (such as `~/.agents/skills` or `~/.cursor/mcp.json`), set these environment variables before launching:
+
+```bash
+SWITCH_UI_SKILLS_DIR=/path/to/active/skills
+SWITCH_UI_MCP_CONFIG=/path/to/mcp_config.json
+```
+
+---
+
+## Architecture
+
+For readers interested in how Switch UI operates under the hood:
+
+### Module Structure
+
+| Path | Role |
+| --- | --- |
+| `switch_ui/server.py` | Local `ThreadingHTTPServer`, REST API routes, request security checks, and CLI entry points. |
+| `switch_ui/store.py` | File-system state manager for skills, vaults, MCP profiles, atomic JSON writes, backups, and secret masking. |
+| `switch_ui/i18n.py` | Bilingual (EN/TR) catalog covering 77 curated open-source skills, 17 standard MCP servers, 12 profile templates, and 7 categories. Unknown skills fall back to their `SKILL.md` frontmatter. |
+| `switch_ui/packs.json` | Metadata and upstream install commands for curated skill packs. |
+| `switch_ui/static/index.html` | Self-contained, offline single-page UI (vanilla HTML, CSS, and JS with zero build step). |
+| `build_editions.py` | Packages standalone Turkish (`switch-ui-tr-v*.zip`) and English-only (`switch-ui-en-v*.zip`) release archives. |
+
+### Storage and Safety Model
+
+- **Skill switching:** Activating a profile moves unselected skill folders from `~/.gemini/config/skills/` into `~/.gemini/antigravity/skill-switcher/vault/` and moves selected folders back. Conflicting folders (present in both locations) are skipped and reported.
+- **MCP switching:** Activating an MCP profile resolves each server name against the latest `profiles/library.json` entry so rotated tokens are not overwritten by older profile snapshots. Top-level keys outside `mcpServers` in `mcp_config.json` are preserved.
+- **Atomic writes and rolling backups:** JSON writes go through temporary `.tmp` files before replacement. Each switch saves a microsecond-timestamped snapshot under `backups/` and retains the last 10 snapshots.
+- **Encoding resilience:** JSON and `SKILL.md` readers handle UTF-8 with BOM (`utf-8-sig`), and malformed profile files are skipped without breaking the dashboard.
+
+### Local Security Controls
+
+- **Localhost binding and host checks:** The server binds strictly to `127.0.0.1` and rejects requests with non-local `Host`, `Origin`, or `Referer` headers (`HTTP 403`) to block DNS rebinding and cross-site requests.
+- **CSRF protection:** All `POST` and `PUT` endpoints require `Content-Type: application/json` (`HTTP 415` otherwise).
+- **Secret masking:** `GET /api/state` returns only masked MCP configurations. Secrets in `env`, `headers`, URL query parameters, and `args` are redacted. Raw server JSON is fetched on demand (`GET /api/mcp/servers/<name>`) only when editing in the Library tab.
+- **Input and DOM safety:** Profile, skill, and server identifiers reject path traversal (`..` and path separators). Inline UI handlers escape HTML and JavaScript string contexts separately.
+
+## Tests
+
+```bash
+python -m unittest discover -v
+```
+
+The test suite runs 15 automated tests against isolated temporary home directories, covering store operations, translation parity, CSRF/DNS-rebinding defenses, secret masking, BOM files, and recovery from corrupt profiles.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
