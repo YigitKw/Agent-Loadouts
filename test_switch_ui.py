@@ -17,7 +17,7 @@ from switch_ui.i18n import (
     SKILL_TRANSLATIONS,
 )
 from switch_ui.server import STATIC_DIR, create_server
-from switch_ui.store import SwitchStore, get_curated_packs
+from switch_ui.store import SwitchStore, get_curated_packs, install_curated_pack
 
 EXPECTED_77_SKILLS = {
     "blender-core",
@@ -145,6 +145,8 @@ class TestTranslationsAudit(unittest.TestCase):
             self.assertTrue(pk["description"]["tr"].strip())
             self.assertTrue(pk["description"]["en"].strip())
             self.assertTrue(pk["repo"].startswith("https://github.com/"))
+            self.assertIsInstance(pk.get("installSteps"), list)
+            self.assertGreaterEqual(len(pk["installSteps"]), 1)
 
     def test_ui_html_tr_and_en_dictionary_key_parity_and_safety(self) -> None:
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -587,6 +589,26 @@ class TestSwitchUI(unittest.TestCase):
                 {"projectDir": "   ", "skills": ["unity-cli"]},
             )
             self.assertEqual(empty_code, 400)
+
+    def test_curated_pack_install_allowlist_and_endpoint(self) -> None:
+        code, _ = self._req("POST", "/api/packs/install", {"id": "not-a-real-pack"})
+        self.assertEqual(code, 404)
+
+        recorded: list[list[str]] = []
+
+        class _FakeProc:
+            returncode = 0
+            stdout = "installed ok"
+            stderr = ""
+
+        def _fake_runner(argv: list[str]) -> _FakeProc:
+            recorded.append(argv)
+            return _FakeProc()
+
+        res = install_curated_pack("graphify", runner=_fake_runner)
+        self.assertEqual(res["id"], "graphify")
+        self.assertEqual(res["stepsRun"], 2)
+        self.assertEqual(recorded, [["pip", "install", "graphifyy"], ["graphify", "install"]])
 
 
 if __name__ == "__main__":

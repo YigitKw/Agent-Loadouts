@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from . import DEFAULT_EDITION, VERSION
-from .store import SwitchStore, get_curated_packs
+from .store import SwitchStore, get_curated_packs, install_curated_pack
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 ALLOWED_LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
@@ -216,6 +216,14 @@ def make_handler(store: SwitchStore, edition: str = DEFAULT_EDITION) -> type[Bas
                         project_dir, [str(s) for s in skills], profile_name
                     )
                     self._send_json(HTTPStatus.OK, {"ok": True, "exported": exported})
+
+                elif path == "/api/packs/install":
+                    pack_id = str(body.get("id", ""))
+                    res = install_curated_pack(pack_id)
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"ok": True, "install": res, "state": self._full_state()},
+                    )
 
                 elif path == "/api/mcp/profiles":
                     name = str(body.get("name", ""))

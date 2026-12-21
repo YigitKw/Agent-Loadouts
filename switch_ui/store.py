@@ -5,6 +5,7 @@ import os
 import platform
 import re
 import shutil
+import subprocess
 import sys
 import urllib.parse
 from datetime import datetime
@@ -405,6 +406,51 @@ def get_curated_packs() -> list[dict[str, Any]]:
     data = _read_json(PACKS_FILE, {"packs": []})
     packs = data.get("packs", []) if isinstance(data, dict) else []
     return packs if isinstance(packs, list) else []
+
+
+def install_curated_pack(pack_id: str, runner: Any = None) -> dict[str, Any]:
+    clean_id = (pack_id or "").strip()
+    target = next((p for p in get_curated_packs() if str(p.get("id", "")) == clean_id), None)
+    if not target:
+        raise FileNotFoundError(f"Paket bulunamadı: {clean_id}")
+    steps = target.get("installSteps")
+    if not isinstance(steps, list) or not steps:
+        raise ValueError(f"Paket kurulum adımları tanımlı değil: {clean_id}")
+
+    logs: list[str] = []
+    for raw_step in steps:
+        if not isinstance(raw_step, list) or not raw_step:
+            raise ValueError("Geçersiz kurulum adımı.")
+        argv = [str(part) for part in raw_step]
+        if runner is not None:
+            res = runner(argv)
+            if res.returncode != 0:
+                err = (res.stderr or res.stdout or "").strip()
+                raise RuntimeError(err or f"Komut başarısız oldu ({res.returncode}): {' '.join(argv)}")
+            out = (res.stdout or "").strip()
+            if out:
+                logs.append(out[-1000:])
+            continue
+
+        binary = shutil.which(argv[0])
+        if not binary:
+            raise RuntimeError(f"Gerekli araç PATH üzerinde bulunamadı: {argv[0]}")
+        res = subprocess.run(
+            [binary, *argv[1:]],
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        if res.returncode != 0:
+            err = (res.stderr or res.stdout or "").strip()
+            raise RuntimeError(err[-1000:] or f"Komut başarısız oldu ({res.returncode}): {' '.join(argv)}")
+        out = (res.stdout or "").strip()
+        if out:
+            logs.append(out[-1000:])
+
+    return {"id": clean_id, "stepsRun": len(steps), "output": "\n".join(logs)}
 
 
 class SwitchStore:

@@ -8,6 +8,7 @@
       },
       "repo": "https://github.com/EL4CTEO/blender-skills",
       "installCommand": "npx skills add EL4CTEO/blender-skills",
+      "installSteps": [["npx", "skills", "add", "EL4CTEO/blender-skills"]],
       "count": 14,
       "description": {
         "tr": "Blender 5.2+ için hardsurface modelleme, retopology/UV, PBR materyal, texture baking, rigging, LOD optimizasyonu, sahne/ışık/render ve oyun motoru export hatları.",
@@ -22,6 +23,7 @@
       },
       "repo": "https://github.com/Unity-Technologies/skills",
       "installCommand": "npx skills add Unity-Technologies/skills",
+      "installSteps": [["npx", "skills", "add", "Unity-Technologies/skills"]],
       "altCommand": "unity skill install antigravity --yes",
       "count": 37,
       "description": {
@@ -37,6 +39,7 @@
       },
       "repo": "https://github.com/obra/superpowers",
       "installCommand": "npx skills add obra/superpowers --skill systematic-debugging --skill verification-before-completion",
+      "installSteps": [["npx", "skills", "add", "obra/superpowers", "--skill", "systematic-debugging", "--skill", "verification-before-completion"]],
       "count": 2,
       "description": {
         "tr": "Tahmin yürütmeden kök neden bulan 4 aşamalı hata ayıklama (systematic-debugging) ve kanıtsız 'tamamlandı' demeyi önleyen doğrulama (verification-before-completion) disiplini.",
@@ -51,6 +54,7 @@
       },
       "repo": "https://github.com/safishamsi/graphify",
       "installCommand": "pip install graphifyy && graphify install",
+      "installSteps": [["pip", "install", "graphifyy"], ["graphify", "install"]],
       "count": 1,
       "description": {
         "tr": "Büyük projeleri AST tabanlı kalıcı bir bilgi grafiğine dönüştürerek çok düşük token maliyetiyle mimari sorgulama sağlar.",

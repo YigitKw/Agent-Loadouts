@@ -916,6 +916,10 @@
         archiveSkillBtn: 'Arşivleyerek Kaldır',
         packsIntro: 'Üçüncü parti açık kaynak skill paketlerini telif ve güncelliklerini koruyarak doğrudan kendi resmi GitHub depolarından tek komutla kurabilirsin.',
         copyCmdBtn: 'Kurulum Komutunu Kopyala',
+        installNowBtn: 'Şimdi Kur',
+        installingBtn: 'Kuruluyor...',
+        confirmInstallPack: 'paketini resmi kaynağından şimdi kurmak istediğine emin misin?',
+        packInstalledMsg: 'kuruldu ve liste yenilendi.',
         openRepoBtn: 'Resmi GitHub Deposu ↗',
         cmdCopied: 'Kurulum komutu panoya kopyalandı!',
         cancelBtn: 'İptal',
@@ -1051,6 +1055,10 @@
         archiveSkillBtn: 'Archive & Remove',
         packsIntro: 'Install popular open-source skill suites directly from their official upstream GitHub repositories—always up-to-date and license-clean.',
         copyCmdBtn: 'Copy Install Command',
+        installNowBtn: 'Install Now',
+        installingBtn: 'Installing...',
+        confirmInstallPack: '— install this pack from its official source now?',
+        packInstalledMsg: 'installed and list refreshed.',
         openRepoBtn: 'Official GitHub Repo ↗',
         cmdCopied: 'Install command copied to clipboard!',
         cancelBtn: 'Cancel',
@@ -1123,6 +1131,7 @@
       libSelectedSkill: null,
       libSkillMdDraft: '',
       libSkillLoading: false,
+      installingPackId: null,
     };
 
     function t(key) {
@@ -1783,6 +1792,26 @@
         applyState(res.state, true);
         toast(`'${backupId}' ${t('restoredMsg')} (${res.activation.servers.length})`);
       } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function installPack(packId) {
+      if (ui.installingPackId) return;
+      if (!confirm(`'${packId}' ${t('confirmInstallPack')}`)) return;
+      ui.installingPackId = packId;
+      render();
+      try {
+        const res = await api('/api/packs/install', {
+          method: 'POST',
+          body: JSON.stringify({ id: packId }),
+        });
+        ui.installingPackId = null;
+        applyState(res.state, true);
+        toast(`'${packId}' ${t('packInstalledMsg')}`);
+      } catch (err) {
+        ui.installingPackId = null;
+        render();
         toast(err.message, 'err');
       }
     }
@@ -2601,6 +2630,9 @@
                     <span class="badge badge-accent">${pk.count} skill</span>
                   </div>
                   <div class="panel-actions">
+                    <button class="btn btn-sm btn-green" onclick="installPack('${escJs(pk.id)}')" ${ui.installingPackId ? 'disabled' : ''}>
+                      ${esc(ui.installingPackId === pk.id ? t('installingBtn') : t('installNowBtn'))}
+                    </button>
                     <button class="btn btn-sm btn-primary" onclick="copyText('${escJs(pk.installCommand)}')">
                       ${esc(t('copyCmdBtn'))}
                     </button>
