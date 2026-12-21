@@ -206,6 +206,17 @@ def make_handler(store: SwitchStore, edition: str = DEFAULT_EDITION) -> type[Bas
                         {"ok": True, "activation": res, "state": self._full_state()},
                     )
 
+                elif path == "/api/skills/export-project":
+                    project_dir = str(body.get("projectDir", ""))
+                    skills = body.get("skills", [])
+                    profile_name = str(body.get("profile", ""))
+                    if not isinstance(skills, list):
+                        raise ValueError("Expected 'skills' list.")
+                    exported = store.export_skills_to_project(
+                        project_dir, [str(s) for s in skills], profile_name
+                    )
+                    self._send_json(HTTPStatus.OK, {"ok": True, "exported": exported})
+
                 elif path == "/api/mcp/profiles":
                     name = str(body.get("name", ""))
                     servers = body.get("servers", [])

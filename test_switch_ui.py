@@ -550,6 +550,44 @@ class TestSwitchUI(unittest.TestCase):
         bad_mc, _ = self._req("POST", "/api/mcp/backups/restore", {"id": "../evil.json"})
         self.assertEqual(bad_mc, 400)
 
+    def test_export_skills_to_project_writes_agents_json_and_preserves_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as proj_tmp:
+            proj = Path(proj_tmp)
+            agents_file = proj / ".agents" / "skills.json"
+            agents_file.parent.mkdir(parents=True)
+            agents_file.write_text(json.dumps({"customKey": True}), encoding="utf-8")
+
+            code, res = self._req(
+                "POST",
+                "/api/skills/export-project",
+                {
+                    "projectDir": str(proj),
+                    "skills": ["unity-cli", "blender-core"],
+                    "profile": "gamedev-3d",
+                },
+            )
+            self.assertEqual(code, 200)
+            self.assertEqual(res["exported"]["count"], 2)
+
+            written = json.loads(agents_file.read_text(encoding="utf-8"))
+            self.assertTrue(written.get("customKey"))
+            self.assertEqual(written.get("profile"), "gamedev-3d")
+            self.assertEqual(written.get("include_only"), ["blender-core", "unity-cli"])
+
+            missing_code, _ = self._req(
+                "POST",
+                "/api/skills/export-project",
+                {"projectDir": str(proj / "nonexistent"), "skills": ["unity-cli"]},
+            )
+            self.assertEqual(missing_code, 404)
+
+            empty_code, _ = self._req(
+                "POST",
+                "/api/skills/export-project",
+                {"projectDir": "   ", "skills": ["unity-cli"]},
+            )
+            self.assertEqual(empty_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

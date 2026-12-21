@@ -825,6 +825,48 @@ class SwitchStore:
     def apply_instant_skills(self, skills: list[str]) -> dict[str, Any]:
         return self._apply_skill_set(skills, INSTANT_PROFILE_ID)
 
+    def export_skills_to_project(
+        self, project_dir: str, skills: list[str], profile_name: str = ""
+    ) -> dict[str, Any]:
+        raw_dir = (project_dir or "").strip()
+        if not raw_dir:
+            raise ValueError("Proje klasörü yolu boş olamaz / Project directory is required.")
+        target_root = Path(raw_dir).expanduser().resolve()
+        if not target_root.exists() or not target_root.is_dir():
+            raise FileNotFoundError(f"Proje klasörü bulunamadı: {target_root}")
+
+        if "*" in skills:
+            active_ids = set(self._scan_skill_dirs(self.skills_active_dir).keys())
+            vault_ids = set(self._scan_skill_dirs(self.skills_vault_dir).keys())
+            resolved = sorted(active_ids | vault_ids, key=str.lower)
+            clean_skills = resolved if resolved else ["*"]
+        else:
+            seen: set[str] = set()
+            clean_skills = []
+            for s in skills:
+                s_clean = str(s).strip()
+                if s_clean and s_clean not in seen:
+                    seen.add(s_clean)
+                    clean_skills.append(s_clean)
+            clean_skills.sort(key=str.lower)
+
+        out_path = target_root / ".agents" / "skills.json"
+        existing = _read_json(out_path, {})
+        payload = dict(existing) if isinstance(existing, dict) else {}
+        payload["include_only"] = clean_skills
+        clean_prof = (profile_name or "").strip()
+        if clean_prof and clean_prof != INSTANT_PROFILE_ID:
+            payload["profile"] = clean_prof
+        elif "profile" in payload and clean_prof == INSTANT_PROFILE_ID:
+            del payload["profile"]
+
+        _write_json(out_path, payload)
+        return {
+            "path": str(out_path),
+            "count": len(clean_skills),
+            "include_only": clean_skills,
+        }
+
     def list_skill_backups(self) -> list[dict[str, Any]]:
         if not self.skills_backups_dir.exists():
             return []

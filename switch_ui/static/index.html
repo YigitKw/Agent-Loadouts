@@ -844,6 +844,13 @@
         saveBtn: 'Kaydet',
         saveActivateBtn: 'Kaydet & Aktif Et',
         cloneBtn: 'Klonla',
+        exportProjectBtn: 'Projeye Bağla',
+        exportProjectTitle: 'Projeye .agents/skills.json Olarak Aktar',
+        projectDirLabel: 'Proje Klasörü Yolu',
+        projectDirPlaceholder: 'C:\\projeler\\oyunum veya /home/user/project',
+        exportBtn: 'Dışa Aktar',
+        exportedProjectMsg: 'dosyasına yazıldı.',
+        enterProjectDirErr: 'Proje klasörü yolunu girin.',
         deleteProfileBtn: 'Profili Sil',
         unsavedBadge: 'Değişiklik var',
         profileDescPlaceholder: 'Profil açıklaması...',
@@ -972,6 +979,13 @@
         saveBtn: 'Save',
         saveActivateBtn: 'Save & Activate',
         cloneBtn: 'Clone',
+        exportProjectBtn: 'Export to Project',
+        exportProjectTitle: 'Export .agents/skills.json to Project',
+        projectDirLabel: 'Project Directory Path',
+        projectDirPlaceholder: 'C:\\projects\\my-game or /home/user/project',
+        exportBtn: 'Export',
+        exportedProjectMsg: 'written.',
+        enterProjectDirErr: 'Please enter a project directory path.',
         deleteProfileBtn: 'Delete Profile',
         unsavedBadge: 'Modified',
         profileDescPlaceholder: 'Profile description...',
@@ -1857,6 +1871,42 @@
       }
     }
 
+    function openExportProjectModal() {
+      const prof = getSkillProfileObj(ui.selectedSkillProfile);
+      if (!prof) return;
+      const lastDir = localStorage.getItem('switch_ui_last_project_dir') || '';
+      openModal(`
+        <div class="modal-title">${esc(t('exportProjectTitle'))}</div>
+        <div class="field">
+          <label>${esc(t('projectDirLabel'))}</label>
+          <input class="input" id="m-project-dir" value="${esc(lastDir)}" placeholder="${esc(t('projectDirPlaceholder'))}" autofocus />
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeModal()">${esc(t('cancelBtn'))}</button>
+          <button class="btn btn-primary" onclick="submitExportProject()">${esc(t('exportBtn'))}</button>
+        </div>
+      `);
+    }
+
+    async function submitExportProject() {
+      const prof = getSkillProfileObj(ui.selectedSkillProfile);
+      if (!prof) return;
+      const projectDir = document.getElementById('m-project-dir').value.trim();
+      if (!projectDir) return toast(t('enterProjectDirErr'), 'err');
+      try {
+        const skills = prof.isWildcard ? ['*'] : Array.from(ui.draftSkills);
+        const res = await api('/api/skills/export-project', {
+          method: 'POST',
+          body: JSON.stringify({ projectDir, skills, profile: prof.name }),
+        });
+        localStorage.setItem('switch_ui_last_project_dir', projectDir);
+        closeModal();
+        toast(`${res.exported.path} (${res.exported.count} skill) ${t('exportedProjectMsg')}`);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
     function openMergeSkillsModal() {
       const profiles = (ui.state?.skills.profiles || []).filter(p => !p.isWildcard);
       const listHtml = profiles.map(p => `
@@ -2105,13 +2155,16 @@
               ${prof.isInstant ? `
                 <button class="btn btn-green" onclick="applyInstantSkills()">${esc(t('applyInstantBtn'))}</button>
                 <button class="btn" onclick="openNewProfileModal('skills', '${INSTANT_ID}')">${esc(t('saveAsNewProfBtn'))}</button>
+                <button class="btn" onclick="openExportProjectModal()">${esc(t('exportProjectBtn'))}</button>
               ` : (!prof.isWildcard ? `
                 <button class="btn btn-primary" id="btn-save-skill" onclick="saveSkillProfile(false)" ${!ui.skillDirty ? 'disabled' : ''}>${esc(t('saveBtn'))}</button>
                 <button class="btn btn-green" onclick="saveSkillProfile(true)">${esc(t('saveActivateBtn'))}</button>
+                <button class="btn" onclick="openExportProjectModal()">${esc(t('exportProjectBtn'))}</button>
                 <button class="btn" onclick="openNewProfileModal('skills', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
                 ${prof.name !== 'all' ? `<button class="btn btn-danger" onclick="deleteSkillProfile('${escJs(prof.name)}')">${esc(t('deleteProfileBtn'))}</button>` : ''}
               ` : `
                 <button class="btn btn-green" onclick="activateSkillProfile('${escJs(prof.name)}')">${esc(t('activateBtn'))}</button>
+                <button class="btn" onclick="openExportProjectModal()">${esc(t('exportProjectBtn'))}</button>
                 <button class="btn" onclick="openNewProfileModal('skills', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
               `)}
             </div>
