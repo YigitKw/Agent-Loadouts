@@ -243,6 +243,17 @@
     .btn-danger:hover:not(:disabled) {
       background: rgba(239, 68, 68, 0.22);
     }
+    .btn-warn {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--amber-soft);
+      font-weight: 800;
+      min-width: 34px;
+      justify-content: center;
+    }
+    .btn-warn:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.26);
+    }
     .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
 
     .workspace {
@@ -900,6 +911,12 @@
         noBackupsYet: 'Henüz kaydedilmiş yedek yok.',
         confirmRestoreBackup: 'yedeğini geri yüklemek istediğine emin misin?',
         restoredMsg: 'geri yüklendi.',
+        reloadHintTip: 'Değişikliklerin AI istemcisinde aktif olması hakkında bilgi',
+        reloadHintTitle: 'Profil Değişikliğini İstemcide Aktif Etme',
+        reloadHintSkills: 'Skills: Değişikliklerin geçerli olması için yeni bir sohbet başlatın. "/" menüsü eski listeyi gösteriyorsa AI istemcinizi (Antigravity, Cursor vb.) kapatıp yeniden açın.',
+        reloadHintMcp: 'MCP Sunucuları: İstemciler MCP sunucularını başlangıçta yüklediği için profil değişikliğinin devreye girmesi adına AI istemcinizi yeniden başlatın (veya MCP panelini yenileyin).',
+        dontShowAgainBtn: 'Bir daha gösterme',
+        okBtn: 'Tamam',
         addServerBtn: '+ Sunucu Ekle',
         searchServer: 'Sunucu ara...',
         searchSkill: 'Skill ara...',
@@ -1041,6 +1058,12 @@
         noBackupsYet: 'No snapshots recorded yet.',
         confirmRestoreBackup: '— restore this snapshot?',
         restoredMsg: 'restored.',
+        reloadHintTip: 'How to apply profile changes in your AI client',
+        reloadHintTitle: 'Applying Changes in Your AI Client',
+        reloadHintSkills: 'Skills: Start a new conversation for updated skills to load. If the "/" autocomplete menu still shows cached entries, close and reopen your AI client (Antigravity, Cursor, etc.).',
+        reloadHintMcp: 'MCP Servers: Clients spawn MCP servers at startup, so restart your AI client (or reload its MCP panel) for added or removed servers to take effect.',
+        dontShowAgainBtn: "Don't show again",
+        okBtn: 'OK',
         addServerBtn: '+ Add Server',
         searchServer: 'Search server...',
         searchSkill: 'Search skill...',
@@ -1136,6 +1159,8 @@
       libSkillMdDraft: '',
       libSkillLoading: false,
       installingPackId: null,
+      showReloadHint: false,
+      hideReloadHint: localStorage.getItem('switch_ui_hide_reload_hint') === '1',
     };
 
     function t(key) {
@@ -1406,6 +1431,41 @@
       render();
     }
 
+    function triggerReloadHint() {
+      if (!ui.hideReloadHint) {
+        ui.showReloadHint = true;
+      }
+    }
+
+    function reloadHintBtnHtml() {
+      if (!ui.showReloadHint || ui.hideReloadHint) return '';
+      return `<button class="btn btn-warn" onclick="openReloadHintModal()" title="${esc(t('reloadHintTip'))}" aria-label="${esc(t('reloadHintTip'))}">!</button>`;
+    }
+
+    function openReloadHintModal() {
+      openModal(`
+        <div class="modal-title">${esc(t('reloadHintTitle'))}</div>
+        <div style="font-size:13px; color:var(--text); line-height:1.55; display:flex; flex-direction:column; gap:10px;">
+          <div>${esc(t('reloadHintSkills'))}</div>
+          <div>${esc(t('reloadHintMcp'))}</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="dismissReloadHint(true)">${esc(t('dontShowAgainBtn'))}</button>
+          <button class="btn btn-primary" onclick="dismissReloadHint(false)">${esc(t('okBtn'))}</button>
+        </div>
+      `);
+    }
+
+    function dismissReloadHint(forever) {
+      if (forever) {
+        ui.hideReloadHint = true;
+        localStorage.setItem('switch_ui_hide_reload_hint', '1');
+      }
+      ui.showReloadHint = false;
+      closeModal();
+      render();
+    }
+
     async function applyInstantSkills() {
       try {
         const res = await api('/api/skills/apply-instant', {
@@ -1413,6 +1473,7 @@
           body: JSON.stringify({ skills: Array.from(ui.draftSkills) }),
         });
         ui.skillDirty = false;
+        triggerReloadHint();
         applyState(res.state, true);
         const a = res.activation;
         toast(`${t('instantName')}: ${t('instantAppliedMsg')} (+${a.activated.length} / -${a.vaulted.length})`);
@@ -1510,6 +1571,7 @@
           }),
         });
         ui.skillDirty = false;
+        if (activate) triggerReloadHint();
         applyState(res.state, true);
         toast(`'${p.name}' ${activate ? t('savedActivatedMsg') : t('savedMsg')}`);
       } catch (err) {
@@ -1523,6 +1585,7 @@
           method: 'POST',
           body: JSON.stringify({ name }),
         });
+        triggerReloadHint();
         applyState(res.state, true);
         const a = res.activation;
         toast(`'${name}' (+${a.activated.length} / -${a.vaulted.length})`);
@@ -1594,6 +1657,7 @@
           body: JSON.stringify({ servers: Array.from(ui.draftMcpServers) }),
         });
         ui.mcpDirty = false;
+        triggerReloadHint();
         applyState(res.state, true);
         toast(`${t('instantName')}: ${t('instantAppliedMsg')} (${res.activation.servers.length})`);
         notifySyncFailures(res.activation);
@@ -1624,6 +1688,7 @@
           }),
         });
         ui.mcpDirty = false;
+        if (activate) triggerReloadHint();
         applyState(res.state, true);
         toast(`'${ui.selectedMcpProfile}' ${activate ? t('savedActivatedMsg') : t('savedMsg')}`);
         if (activate) notifySyncFailures(res.activation);
@@ -1638,6 +1703,7 @@
           method: 'POST',
           body: JSON.stringify({ name }),
         });
+        triggerReloadHint();
         applyState(res.state, true);
         toast(`MCP '${name}' (${res.activation.servers.length})`);
         notifySyncFailures(res.activation);
@@ -1806,6 +1872,7 @@
           method: 'POST',
           body: JSON.stringify({ id: backupId }),
         });
+        triggerReloadHint();
         applyState(res.state, true);
         const a = res.activation;
         toast(`'${backupId}' ${t('restoredMsg')} (+${a.activated.length} / -${a.vaulted.length})`);
@@ -1821,6 +1888,7 @@
           method: 'POST',
           body: JSON.stringify({ id: backupId }),
         });
+        triggerReloadHint();
         applyState(res.state, true);
         toast(`'${backupId}' ${t('restoredMsg')} (${res.activation.servers.length})`);
         notifySyncFailures(res.activation);
@@ -2216,16 +2284,19 @@
             <div class="panel-actions">
               ${prof.isInstant ? `
                 <button class="btn btn-green" onclick="applyInstantSkills()">${esc(t('applyInstantBtn'))}</button>
+                ${reloadHintBtnHtml()}
                 <button class="btn" onclick="openNewProfileModal('skills', '${INSTANT_ID}')">${esc(t('saveAsNewProfBtn'))}</button>
                 <button class="btn" onclick="openExportProjectModal()">${esc(t('exportProjectBtn'))}</button>
               ` : (!prof.isWildcard ? `
                 <button class="btn btn-primary" id="btn-save-skill" onclick="saveSkillProfile(false)" ${!ui.skillDirty ? 'disabled' : ''}>${esc(t('saveBtn'))}</button>
                 <button class="btn btn-green" onclick="saveSkillProfile(true)">${esc(t('saveActivateBtn'))}</button>
+                ${reloadHintBtnHtml()}
                 <button class="btn" onclick="openExportProjectModal()">${esc(t('exportProjectBtn'))}</button>
                 <button class="btn" onclick="openNewProfileModal('skills', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
                 ${prof.name !== 'all' ? `<button class="btn btn-danger" onclick="deleteSkillProfile('${escJs(prof.name)}')">${esc(t('deleteProfileBtn'))}</button>` : ''}
               ` : `
                 <button class="btn btn-green" onclick="activateSkillProfile('${escJs(prof.name)}')">${esc(t('activateBtn'))}</button>
+                ${reloadHintBtnHtml()}
                 <button class="btn" onclick="openExportProjectModal()">${esc(t('exportProjectBtn'))}</button>
                 <button class="btn" onclick="openNewProfileModal('skills', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
               `)}
@@ -2477,10 +2548,12 @@
             <div class="panel-actions">
               ${prof.isInstant ? `
                 <button class="btn btn-green" onclick="applyInstantMcp()">${esc(t('applyInstantBtn'))}</button>
+                ${reloadHintBtnHtml()}
                 <button class="btn" onclick="openNewProfileModal('mcp', '${INSTANT_ID}')">${esc(t('saveAsNewProfBtn'))}</button>
               ` : `
                 <button class="btn btn-primary" onclick="saveMcpProfile(false)" ${!ui.mcpDirty ? 'disabled' : ''}>${esc(t('saveBtn'))}</button>
                 <button class="btn btn-green" onclick="saveMcpProfile(true)">${esc(t('saveActivateBtn'))}</button>
+                ${reloadHintBtnHtml()}
                 <button class="btn" onclick="openNewProfileModal('mcp', '${escJs(prof.name)}')">${esc(t('cloneBtn'))}</button>
                 <button class="btn btn-danger" onclick="deleteMcpProfile('${escJs(prof.name)}')">${esc(t('deleteProfileBtn'))}</button>
               `}

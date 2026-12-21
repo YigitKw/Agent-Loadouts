@@ -54,6 +54,7 @@ Running `agent-loadouts` or `agent-loadouts --doctor` on a new machine scans you
 - **Profile merging and project export:** Combine two or more saved skill profiles into a new profile from the Skills sidebar, or export any profile or temporary selection to a project directory as `.agents/skills.json` (`include_only`) without changing your global skills folder.
 - **Multi-client MCP auto-sync:** Toggle target clients (Gemini/Antigravity, Cursor, Claude Desktop, OpenCode, Codex, and Windsurf) in the MCP tab. Activating a profile, applying a temporary selection, or restoring a backup automatically syncs `mcpServers` to every selected client while preserving other client settings.
 - **Editions and themes:** Switch between Dark and Light mode (persisted in `localStorage`). The Turkish edition includes a per-item `TR | EN` toggle inside the detail pane for checking technical terms. The English edition (`--edition en` or `agent-loadouts-en`) contains only English controls.
+- **Applying changes in your AI client:** After switching a Skills profile, start a new conversation (or restart the client if the `/` autocomplete menu cached old entries). After switching an MCP profile, restart your AI client (or reload its MCP panel) so added or removed servers connect cleanly.
 
 ### Library, Curated Packs, and Backups Tab
 

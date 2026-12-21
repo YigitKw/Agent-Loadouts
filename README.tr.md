@@ -54,6 +54,7 @@ Yeni bir bilgisayarda `agent-loadouts` veya `agent-loadouts --doctor` çalışt�
 - **Profil birleştirme ve projeye bağlama:** Skills sol menüsündeki **Birleştir** özelliğiyle iki veya daha fazla kayıtlı profili tek profilde toplayabilir, **Projeye Bağla** butonuyla global klasörü değiştirmeden seçili profili hedef proje dizinine `.agents/skills.json` (`include_only`) olarak aktarabilirsiniz.
 - **Çoklu istemci MCP eşitleme:** MCP sekmesindeki hedef istemci çubuğundan Cursor, Claude Desktop, OpenCode, Codex ve Windsurf istemcilerini seçebilirsiniz. Profil aktif edildiğinde, geçici profil uygulandığında veya yedek geri yüklendiğinde tüm seçili istemcilerin `mcpServers` alanı diğer ayarları korunarak otomatik güncellenir.
 - **Sürümler ve temalar:** Koyu ve Beyaz mod seçimi `localStorage` içinde saklanır. Türkçe sürümde sağ detay paneli içinde teknik terimleri kontrol etmek için bağımsız `TR | EN` geçişi yer alır. İngilizce sürüm (`--edition en` veya `agent-loadouts-en`) yalnızca İngilizce kontroller içerir.
+- **Değişikliklerin AI istemcisinde aktif olması:** Bir Skill profili değiştirdikten sonra yeni bir sohbet başlatın (`/` menüsü eski listeyi önbellekte tutuyorsa istemciyi yeniden başlatın). Bir MCP profili değiştirdikten sonra eklenen veya kaldırılan sunucuların devreye girmesi için AI istemcinizi yeniden başlatın (veya MCP panelini yenileyin).
 
 ### Kütüphane, Hazır Paketler ve Yedekler Sekmesi
 
