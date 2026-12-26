@@ -438,7 +438,7 @@ SKILL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Refines academic papers, theses, and technical prose by removing stiff AI phrasing while preserving scholarly rigor, citations, and exact meaning.",
     },
     "document-optimizer": {
-        "tr": "Uzun teknik belgeleri, tasarım dokümanlarını (GDD) ve raporları başlık hiyerarşisi, özet tablolar, netlik ve hızlı taranabilirlik açısından yeniden yapılandırır.",
-        "en": "Restructures long technical documents, game design docs (GDDs), and reports for clear hierarchy, scannable tables, conciseness, and readability.",
+        "tr": "PDF, DOCX, PPTX, XLSX ve zengin belgeleri MarkItDown kullanarak yapay zekanın düşük token maliyetiyle okuyabileceği temiz Markdown metnine dönüştürür.",
+        "en": "Converts PDF, DOCX, PPTX, XLSX, and rich documents into clean, token-efficient Markdown using MarkItDown.",
     },
 }
