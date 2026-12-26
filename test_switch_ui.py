@@ -652,6 +652,39 @@ class TestSwitchUI(unittest.TestCase):
         self.assertTrue(synced_by_id["cursor"]["ok"])
         self.assertTrue(synced_by_id["claude"]["ok"])
 
+    def test_auto_categorization_from_frontmatter_and_prefix_groups(self) -> None:
+        _make_skill(self.store.skills_vault_dir, "aws-cdk", "AWS CDK skill.")
+        _make_skill(self.store.skills_vault_dir, "build-gtk", "Unity Graph Toolkit.")
+        _make_skill(self.store.skills_vault_dir, "supabase-auth", "Supabase Auth.")
+        _make_skill(self.store.skills_vault_dir, "supabase-storage", "Supabase Storage.")
+        _make_skill(self.store.skills_vault_dir, "gcp-run", "Cloud Run.")
+        _make_skill(self.store.skills_vault_dir, "gcp-iam", "GCP IAM.")
+        _make_skill(self.store.skills_vault_dir, "create-alpha", "Generic verb A.")
+        _make_skill(self.store.skills_vault_dir, "create-beta", "Generic verb B.")
+
+        custom_cat_dir = self.store.skills_vault_dir / "rust-borrow-checker"
+        custom_cat_dir.mkdir(parents=True, exist_ok=True)
+        (custom_cat_dir / "SKILL.md").write_text(
+            "---\nname: rust-borrow-checker\ncategory: Rust & Systems\ndescription: Rust tips.\n---\n",
+            encoding="utf-8",
+        )
+
+        code, state = self._req("GET", "/api/state")
+        self.assertEqual(code, 200)
+        by_id = {s["id"]: s for s in state["skills"]["skills"]}
+        self.assertEqual(by_id["aws-cdk"]["category"], "AWS")
+        self.assertEqual(by_id["build-gtk"]["category"], "Unity")
+        self.assertEqual(by_id["supabase-auth"]["category"], "Supabase")
+        self.assertEqual(by_id["supabase-storage"]["category"], "Supabase")
+        self.assertEqual(by_id["gcp-run"]["category"], "GCP")
+        self.assertEqual(by_id["gcp-iam"]["category"], "GCP")
+        self.assertEqual(by_id["rust-borrow-checker"]["category"], "Rust & Systems")
+        self.assertEqual(by_id["create-alpha"]["category"], "Diğer")
+        self.assertEqual(by_id["create-beta"]["category"], "Diğer")
+        self.assertIn("Supabase", state["skills"]["categories"])
+        self.assertIn("GCP", state["skills"]["categories"])
+        self.assertNotIn("Create", state["skills"]["categories"])
+
 
 if __name__ == "__main__":
     unittest.main()

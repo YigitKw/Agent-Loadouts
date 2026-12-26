@@ -86,7 +86,7 @@ For readers interested in how Agent Loadouts operates under the hood:
 | --- | --- |
 | `switch_ui/server.py` | Local `ThreadingHTTPServer`, REST API routes, request security checks, and CLI entry points. |
 | `switch_ui/store.py` | File-system state manager for skills, vaults, MCP profiles, atomic JSON writes, backups, and secret masking. |
-| `switch_ui/i18n.py` | Bilingual (EN/TR) catalog covering 77 curated open-source skills, 17 standard MCP servers, 12 profile templates, and 7 categories. Unknown skills fall back to their `SKILL.md` frontmatter. |
+| `switch_ui/i18n.py` | Bilingual (EN/TR) catalog covering 77 curated open-source skills, 17 standard MCP servers, 12 profile templates, and 8 built-in categories. Unknown skill suites are auto-grouped by `SKILL.md` `category:` frontmatter or shared prefixes, and fall back to their frontmatter descriptions. |
 | `switch_ui/packs.json` | Metadata and upstream install commands for curated skill packs. |
 | `switch_ui/static/index.html` | Self-contained, offline single-page UI (vanilla HTML, CSS, and JS with zero build step). |
 | `build_editions.py` | Packages standalone Turkish (`agent-loadouts-tr-v*.zip`) and English-only (`agent-loadouts-en-v*.zip`) release archives. |
@@ -111,7 +111,7 @@ For readers interested in how Agent Loadouts operates under the hood:
 python -m unittest discover -v
 ```
 
-The test suite runs 19 automated tests against isolated temporary home directories, covering store operations, translation parity, CSRF/DNS-rebinding defenses, secret masking, BOM files, corrupt profiles, rollback restoration, project export, allowlisted pack installation, and multi-client MCP sync.
+The test suite runs 20 automated tests against isolated temporary home directories, covering store operations, translation parity, automatic skill categorization, CSRF/DNS-rebinding defenses, secret masking, BOM files, corrupt profiles, rollback restoration, project export, allowlisted pack installation, and multi-client MCP sync.
 
 ## License
 

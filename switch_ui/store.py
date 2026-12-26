@@ -27,6 +27,31 @@ SECRET_KEY_HINTS = ("token", "key", "secret", "password", "passwd", "auth", "cre
 SECRET_VALUE_PREFIXES = ("ghp_", "github_pat_", "sk-", "aiza", "xox")
 MAX_BACKUPS = 10
 PACKS_FILE = Path(__file__).resolve().parent / "packs.json"
+GENERIC_SKILL_PREFIXES = frozenset(
+    {
+        "add",
+        "build",
+        "configure",
+        "create",
+        "custom",
+        "export",
+        "fix",
+        "generate",
+        "get",
+        "import",
+        "make",
+        "manage",
+        "my",
+        "new",
+        "optimize",
+        "run",
+        "set",
+        "setup",
+        "test",
+        "update",
+        "use",
+    }
+)
 MCP_CLIENT_LABELS: dict[str, str] = {
     "gemini": "Gemini / Antigravity",
     "cursor": "Cursor",
@@ -284,16 +309,17 @@ def _parse_skill_frontmatter(skill_dir: Path) -> dict[str, str]:
     skill_md = skill_dir / "SKILL.md"
     sid = skill_dir.name
     if not skill_md.exists():
-        return {"name": sid, "raw": "", "tr": "", "en": ""}
+        return {"name": sid, "raw": "", "tr": "", "en": "", "category": ""}
     try:
         text = skill_md.read_text(encoding="utf-8-sig", errors="replace")[:6000]
     except OSError:
-        return {"name": sid, "raw": "", "tr": "", "en": ""}
+        return {"name": sid, "raw": "", "tr": "", "en": "", "category": ""}
 
     name = sid
     desc = ""
     desc_tr = ""
     desc_en = ""
+    category = ""
 
     if text.startswith("---"):
         parts = text.split("---", 2)
@@ -305,6 +331,7 @@ def _parse_skill_frontmatter(skill_dir: Path) -> dict[str, str]:
             desc = _extract_yaml_field(fm, "description")
             desc_tr = _extract_yaml_field(fm, "description_tr")
             desc_en = _extract_yaml_field(fm, "description_en")
+            category = _extract_yaml_field(fm, "category")
 
     if not desc:
         for line in text.splitlines():
@@ -313,7 +340,7 @@ def _parse_skill_frontmatter(skill_dir: Path) -> dict[str, str]:
                 desc = s
                 break
 
-    return {"name": name, "raw": desc, "tr": desc_tr, "en": desc_en}
+    return {"name": name, "raw": desc, "tr": desc_tr, "en": desc_en, "category": category}
 
 
 def resolve_skill_descriptions(sid: str, fm: dict[str, str]) -> dict[str, str]:
@@ -364,10 +391,41 @@ def resolve_mcp_descriptions(name: str, transport: str, summary: str) -> dict[st
     }
 
 
-def categorize_skill(skill_id: str) -> str:
+def _normalize_known_category(raw_cat: str) -> str:
+    cleaned = raw_cat.strip()
+    if not cleaned:
+        return ""
+    low = cleaned.lower()
+    for key, labels in CATEGORY_TRANSLATIONS.items():
+        if low in (key.lower(), labels["tr"].lower(), labels["en"].lower()):
+            return key
+    return cleaned
+
+
+def _format_prefix_category(prefix: str) -> str:
+    if len(prefix) <= 3 and prefix.isalpha():
+        return _normalize_known_category(prefix.upper())
+    return _normalize_known_category(prefix.capitalize())
+
+
+def _skill_prefix_candidate(skill_id: str) -> str:
+    parts = re.split(r"[-_.]", skill_id.lower())
+    if len(parts) < 2:
+        return ""
+    first = parts[0].strip()
+    if len(first) < 2 or first in GENERIC_SKILL_PREFIXES or not first[0].isalpha():
+        return ""
+    return first
+
+
+def categorize_skill(skill_id: str, frontmatter_category: str = "") -> str:
+    if frontmatter_category and frontmatter_category.strip():
+        return _normalize_known_category(frontmatter_category)
     s = skill_id.lower()
     if s.startswith("blender-") or s == "tripo-studio-mcp":
         return "Blender & 3D"
+    if s.startswith("aws-") or s.endswith("-aws") or s.startswith("amazon-") or s == "ocr-document-processing-skill":
+        return "AWS"
     if s.startswith("replica-"):
         return "Replica"
     if s.startswith("ponytail"):
@@ -400,6 +458,7 @@ def categorize_skill(skill_id: str) -> str:
         "transform-cli",
         "optimize-web",
         "render-graph",
+        "gtk",
     )
     if any(k in s for k in unity_keywords):
         return "Unity"
@@ -408,6 +467,28 @@ def categorize_skill(skill_id: str) -> str:
     if s in {"systematic-debugging", "verification-before-completion", "graphify"}:
         return "Çekirdek & Debug"
     return "Diğer"
+
+
+def categorize_skill_collection(
+    frontmatters_by_id: dict[str, dict[str, str]],
+) -> dict[str, str]:
+    initial: dict[str, str] = {}
+    prefix_buckets: dict[str, list[str]] = {}
+    for sid, fm in frontmatters_by_id.items():
+        cat = categorize_skill(sid, fm.get("category", ""))
+        initial[sid] = cat
+        if cat == "Diğer":
+            cand = _skill_prefix_candidate(sid)
+            if cand:
+                prefix_buckets.setdefault(cand, []).append(sid)
+
+    for prefix, sids in prefix_buckets.items():
+        if len(sids) >= 2:
+            auto_cat = _format_prefix_category(prefix)
+            for sid in sids:
+                initial[sid] = auto_cat
+
+    return initial
 
 
 def get_curated_packs() -> list[dict[str, Any]]:
@@ -603,7 +684,8 @@ class SwitchStore:
         vault_map = self._scan_skill_dirs(self.skills_vault_dir)
         all_ids = sorted(set(active_map) | set(vault_map), key=str.lower)
 
-        skills = []
+        paths_by_id: dict[str, tuple[Path, str]] = {}
+        fms_by_id: dict[str, dict[str, str]] = {}
         for sid in all_ids:
             in_active = sid in active_map
             in_vault = sid in vault_map
@@ -616,10 +698,19 @@ class SwitchStore:
             else:
                 status = "vault"
                 path = vault_map[sid]
-            fm = _parse_skill_frontmatter(path)
+            paths_by_id[sid] = (path, status)
+            fms_by_id[sid] = _parse_skill_frontmatter(path)
+
+        resolved_cats = categorize_skill_collection(fms_by_id)
+        categories_map: dict[str, dict[str, str]] = dict(CATEGORY_TRANSLATIONS)
+
+        skills = []
+        for sid in all_ids:
+            _, status = paths_by_id[sid]
+            fm = fms_by_id[sid]
             descs = resolve_skill_descriptions(sid, fm)
-            cat_key = categorize_skill(sid)
-            cat_i18n = CATEGORY_TRANSLATIONS.get(cat_key, {"tr": cat_key, "en": cat_key})
+            cat_key = resolved_cats[sid]
+            cat_i18n = categories_map.setdefault(cat_key, {"tr": cat_key, "en": cat_key})
             skills.append(
                 {
                     "id": sid,
@@ -665,7 +756,7 @@ class SwitchStore:
             "activeCount": len(active_map),
             "vaultCount": len(vault_map),
             "totalCount": len(all_ids),
-            "categories": CATEGORY_TRANSLATIONS,
+            "categories": categories_map,
             "skills": skills,
             "profiles": profiles,
             "backups": self.list_skill_backups(),
@@ -685,9 +776,15 @@ class SwitchStore:
 
     def get_skill_detail(self, skill_id: str) -> dict[str, Any]:
         path, status = self._locate_skill_dir(skill_id)
-        fm = _parse_skill_frontmatter(path)
+        active_map = self._scan_skill_dirs(self.skills_active_dir)
+        vault_map = self._scan_skill_dirs(self.skills_vault_dir)
+        merged_dirs = {**vault_map, **active_map}
+        fms_by_id = {sid: _parse_skill_frontmatter(p) for sid, p in merged_dirs.items()}
+        fm = fms_by_id.get(path.name) or _parse_skill_frontmatter(path)
         descs = resolve_skill_descriptions(path.name, fm)
-        cat_key = categorize_skill(path.name)
+        cat_key = categorize_skill_collection(fms_by_id).get(
+            path.name, categorize_skill(path.name, fm.get("category", ""))
+        )
         skill_md = path / "SKILL.md"
         content = ""
         if skill_md.exists():

@@ -3,6 +3,7 @@ from __future__ import annotations
 CATEGORY_TRANSLATIONS: dict[str, dict[str, str]] = {
     "Blender & 3D": {"tr": "Blender & 3D", "en": "Blender & 3D"},
     "Unity": {"tr": "Unity", "en": "Unity"},
+    "AWS": {"tr": "AWS", "en": "AWS"},
     "Replica": {"tr": "Replica", "en": "Replica"},
     "Ponytail": {"tr": "Ponytail", "en": "Ponytail"},
     "Akademik & Analiz": {"tr": "Akademik & Analiz", "en": "Academic & Analysis"},
@@ -338,8 +339,8 @@ SKILL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Optimizes Unity WebGL/Web builds for smaller Brotli bundle size, lower WASM memory footprint, faster startup times, and smooth browser frame pacing.",
     },
     "build-gtk": {
-        "tr": "GTK tabanlı masaüstü arayüz ve yardımcı geliştirici araçlarının yapılandırma ve derleme adımlarını yönetir.",
-        "en": "Guides building, packaging, and troubleshooting GTK-based desktop UI applications and tooling workflows.",
+        "tr": "Unity Graph Toolkit (GTK) kullanarak düğüm tabanlı (node-graph) özel Unity Editor araçları ve görsel akış düzenleyicileri geliştirir.",
+        "en": "Builds node-graph Unity Editor tools and visual authoring workflows using Unity Graph Toolkit (GTK).",
     },
     "systematic-debugging": {
         "tr": "Herhangi bir hata veya test başarısızlığında rastgele düzeltme denemek yerine önce kök nedeni izole eden 4 aşamalı bilimsel hata ayıklama disiplini uygular.",

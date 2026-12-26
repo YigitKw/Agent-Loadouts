@@ -86,7 +86,7 @@ Arka planda nasıl çalıştığını merak edenler için teknik özet:
 | --- | --- |
 | `switch_ui/server.py` | Yerel `ThreadingHTTPServer`, REST API uç noktaları, istek güvenlik kontrolleri ve CLI giriş noktaları. |
 | `switch_ui/store.py` | Skill, kasa (vault), MCP profil ve kütüphane dosya yönetimi, atomik JSON yazımı, yedekleme ve gizli anahtar maskeleme. |
-| `switch_ui/i18n.py` | 77 açık kaynak skill, 17 standart MCP sunucusu, 12 profil şablonu ve 7 kategori için doğrulanmış TR/EN sözlük. Tanınmayan skill'lerde `SKILL.md` frontmatter alanına düşülür. |
+| `switch_ui/i18n.py` | 77 açık kaynak skill, 17 standart MCP sunucusu, 12 profil şablonu ve 8 yerleşik kategori için doğrulanmış TR/EN sözlük. Tanınmayan yeni skill paketleri `SKILL.md` `category:` alanına veya ortak ön eklerine göre otomatik kategorize edilir ve frontmatter açıklamasına düşer. |
 | `switch_ui/packs.json` | Hazır skill paketlerinin meta verileri ve resmi kurulum komutları. |
 | `switch_ui/static/index.html` | Derleme adımı gerektirmeyen, çevrimdışı çalışan tek dosya web arayüzü (saf HTML, CSS ve JS). |
 | `build_editions.py` | Tek depodan bağımsız Türkçe (`agent-loadouts-tr-v*.zip`) ve saf İngilizce (`agent-loadouts-en-v*.zip`) yayın arşivlerini üretir. |
@@ -111,7 +111,7 @@ Arka planda nasıl çalıştığını merak edenler için teknik özet:
 python -m unittest discover -v
 ```
 
-Test paketi, izole geçici ev dizinleri üzerinde 19 otomatik test çalıştırır: depo işlemleri, çeviri bütünlüğü, CSRF ve DNS rebinding korumaları, gizli anahtar maskeleme, BOM dosyaları, bozuk profil dayanıklılığı, geri alma geçmişi, proje dışa aktarma, beyaz listeli paket kurulumu ve çoklu istemci MCP eşitleme.
+Test paketi, izole geçici ev dizinleri üzerinde 20 otomatik test çalıştırır: depo işlemleri, çeviri bütünlüğü, otomatik kategori algılama, CSRF ve DNS rebinding korumaları, gizli anahtar maskeleme, BOM dosyaları, bozuk profil dayanıklılığı, geri alma geçmişi, proje dışa aktarma, beyaz listeli paket kurulumu ve çoklu istemci MCP eşitleme.
 
 ## Lisans
 
