@@ -8,8 +8,8 @@ Agent Loadouts, AI Agent Skill ve MCP sunucu profillerini yönetmek için geliş
 
 ### Hazır Sürüm Paketi İndirin
 
-- [Agent Loadouts v1.1.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-tr-v1.1.0.zip)
-- [Agent Loadouts v1.1.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-en-v1.1.0.zip)
+- [Agent Loadouts v1.2.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-tr-v1.2.0.zip)
+- [Agent Loadouts v1.2.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-en-v1.2.0.zip)
 
 ### Yapay Zeka Ajanı ile Kurulum
 

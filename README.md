@@ -8,8 +8,8 @@ Agent Loadouts is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent
 
 ### Download a Release Archive
 
-- [Agent Loadouts v1.1.0 (English Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-en-v1.1.0.zip)
-- [Agent Loadouts v1.1.0 (Turkish Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.1.0/agent-loadouts-tr-v1.1.0.zip)
+- [Agent Loadouts v1.2.0 (English Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-en-v1.2.0.zip)
+- [Agent Loadouts v1.2.0 (Turkish Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-tr-v1.2.0.zip)
 
 ### Install with an AI Agent
 
