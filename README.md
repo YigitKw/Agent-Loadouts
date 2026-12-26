@@ -8,8 +8,8 @@ Agent Loadouts is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent
 
 ### Download a Release Archive
 
-- [Agent Loadouts v1.2.0 (English Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-en-v1.2.0.zip)
-- [Agent Loadouts v1.2.0 (Turkish Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-tr-v1.2.0.zip)
+- [Agent Loadouts v1.2.1 (English Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.1/agent-loadouts-en-v1.2.1.zip)
+- [Agent Loadouts v1.2.1 (Turkish Edition .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.1/agent-loadouts-tr-v1.2.1.zip)
 
 ### Install with an AI Agent
 
@@ -52,7 +52,7 @@ Running `agent-loadouts` or `agent-loadouts --doctor` on a new machine scans you
 - **Split detail inspector:** Cards display full, untruncated names. Clicking a card opens a right-side pane showing its description, `SKILL.md` preview, or masked MCP configuration while reflowing the grid.
 - **Temporary Profile:** A dedicated slot at the top of both sidebars lets you apply ad-hoc skill or MCP combinations directly to disk without saving a profile file. You can promote a temporary selection into a saved profile at any time.
 - **Profile merging and project export:** Combine two or more saved skill profiles into a new profile from the Skills sidebar, or export any profile or temporary selection to a project directory as `.agents/skills.json` (`include_only`) without changing your global skills folder.
-- **Multi-client MCP auto-sync:** Toggle target clients (Gemini/Antigravity, Cursor, Claude Desktop, OpenCode, Codex, and Windsurf) in the MCP tab. Activating a profile, applying a temporary selection, or restoring a backup automatically syncs `mcpServers` to every selected client while preserving other client settings.
+- **Multi-client MCP auto-sync:** Toggle target clients (Gemini/Antigravity, Cursor, Claude Desktop, OpenCode, Codex, and Windsurf) in the MCP tab. Activating a profile, applying a temporary selection, or restoring a backup automatically syncs `mcpServers` to every selected client while preserving other client settings. Before overwriting a target client file, Agent Loadouts automatically imports any externally added MCP servers (such as `aws-mcp`) into `library.json` so they are never lost.
 - **Editions and themes:** Switch between Dark and Light mode (persisted in `localStorage`). The Turkish edition includes a per-item `TR | EN` toggle inside the detail pane for checking technical terms. The English edition (`--edition en` or `agent-loadouts-en`) contains only English controls.
 - **Applying changes in your AI client:** After switching a Skills profile, start a new conversation (or restart the client if the `/` autocomplete menu cached old entries). After switching an MCP profile, restart your AI client (or reload its MCP panel) so added or removed servers connect cleanly.
 
@@ -86,7 +86,7 @@ For readers interested in how Agent Loadouts operates under the hood:
 | --- | --- |
 | `switch_ui/server.py` | Local `ThreadingHTTPServer`, REST API routes, request security checks, and CLI entry points. |
 | `switch_ui/store.py` | File-system state manager for skills, vaults, MCP profiles, atomic JSON writes, backups, and secret masking. |
-| `switch_ui/i18n.py` | Bilingual (EN/TR) catalog covering 77 curated open-source skills, 17 standard MCP servers, 12 profile templates, and 8 built-in categories. Unknown skill suites are auto-grouped by `SKILL.md` `category:` frontmatter or shared prefixes, and fall back to their frontmatter descriptions. |
+| `switch_ui/i18n.py` | Bilingual (EN/TR) catalog covering 77 curated open-source skills, 18 standard MCP servers, 13 profile templates, and 8 built-in categories. Unknown skill suites are auto-grouped by `SKILL.md` `category:` frontmatter or shared prefixes, and fall back to their frontmatter descriptions. |
 | `switch_ui/packs.json` | Metadata and upstream install commands for curated skill packs. |
 | `switch_ui/static/index.html` | Self-contained, offline single-page UI (vanilla HTML, CSS, and JS with zero build step). |
 | `build_editions.py` | Packages standalone Turkish (`agent-loadouts-tr-v*.zip`) and English-only (`agent-loadouts-en-v*.zip`) release archives. |
@@ -111,7 +111,7 @@ For readers interested in how Agent Loadouts operates under the hood:
 python -m unittest discover -v
 ```
 
-The test suite runs 20 automated tests against isolated temporary home directories, covering store operations, translation parity, automatic skill categorization, CSRF/DNS-rebinding defenses, secret masking, BOM files, corrupt profiles, rollback restoration, project export, allowlisted pack installation, and multi-client MCP sync.
+The test suite runs 21 automated tests against isolated temporary home directories, covering store operations, translation parity, automatic skill categorization, external MCP server harvesting, CSRF/DNS-rebinding defenses, secret masking, BOM files, corrupt profiles, rollback restoration, project export, allowlisted pack installation, and multi-client MCP sync.
 
 ## License
 

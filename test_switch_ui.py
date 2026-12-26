@@ -685,6 +685,51 @@ class TestSwitchUI(unittest.TestCase):
         self.assertIn("GCP", state["skills"]["categories"])
         self.assertNotIn("Create", state["skills"]["categories"])
 
+    def test_external_client_mcp_server_harvested_into_library_before_sync_overwrite(self) -> None:
+        code, _ = self._req("POST", "/api/mcp/targets", {"targets": ["cursor", "opencode"]})
+        self.assertEqual(code, 200)
+
+        cursor_cfg = self.home / ".cursor" / "mcp.json"
+        cursor_cfg.parent.mkdir(parents=True, exist_ok=True)
+        cursor_cfg.write_text(
+            json.dumps(
+                {
+                    "mcpServers": {
+                        "aws-mcp": {"command": "aws", "args": ["agent-toolkit", "mcp"]},
+                        "../bad-name": {"command": "evil"},
+                        "empty-broken": {},
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        act_code, act_res = self._req("POST", "/api/mcp/profiles/activate", {"name": "minimal"})
+        self.assertEqual(act_code, 200)
+
+        srv_names = [s["name"] for s in act_res["state"]["mcp"]["servers"]]
+        self.assertIn("aws-mcp", srv_names)
+        self.assertNotIn("../bad-name", srv_names)
+        self.assertNotIn("empty-broken", srv_names)
+
+        cursor_after = json.loads(cursor_cfg.read_text(encoding="utf-8"))
+        self.assertEqual(list(cursor_after["mcpServers"].keys()), ["context7"])
+
+        save_code, save_res = self._req(
+            "POST",
+            "/api/mcp/profiles",
+            {"name": "aws", "servers": ["aws-mcp", "context7"], "activate": True},
+        )
+        self.assertEqual(save_code, 200)
+        cursor_aws = json.loads(cursor_cfg.read_text(encoding="utf-8"))
+        self.assertIn("aws-mcp", cursor_aws["mcpServers"])
+
+        del_code, del_res = self._req("DELETE", "/api/mcp/servers/aws-mcp")
+        self.assertEqual(del_code, 200)
+        self.assertNotIn("aws-mcp", [s["name"] for s in del_res["state"]["mcp"]["servers"]])
+        cursor_del = json.loads(cursor_cfg.read_text(encoding="utf-8"))
+        self.assertNotIn("aws-mcp", cursor_del["mcpServers"])
+
 
 if __name__ == "__main__":
     unittest.main()

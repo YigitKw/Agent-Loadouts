@@ -1140,6 +1140,25 @@ class SwitchStore:
             )
         return items
 
+    def _harvest_unknown_servers_from_data(
+        self, data: Any, library: dict[str, Any]
+    ) -> list[str]:
+        if not isinstance(data, dict) or not isinstance(data.get("mcpServers"), dict):
+            return []
+        harvested: list[str] = []
+        for raw_name, scfg in data["mcpServers"].items():
+            sname = str(raw_name).strip()
+            if not sname or ".." in sname or not NAME_RE.match(sname) or sname in library:
+                continue
+            if not isinstance(scfg, dict):
+                continue
+            has_cmd = bool(str(scfg.get("command", "")).strip())
+            has_url = bool(str(scfg.get("url") or scfg.get("serverUrl") or "").strip())
+            if has_cmd or has_url:
+                library[sname] = scfg
+                harvested.append(sname)
+        return harvested
+
     def save_mcp_sync_targets(self, targets: list[str]) -> list[str]:
         self._ensure_mcp_dirs()
         cleaned = ["gemini"]
@@ -1152,10 +1171,35 @@ class SwitchStore:
             if cid not in cleaned:
                 cleaned.append(cid)
         _write_json(self.mcp_targets_file, cleaned)
+
+        registry = self._mcp_client_registry()
+        library = self._load_mcp_library()
+        changed = False
+        for cid in cleaned:
+            if cid == "gemini":
+                continue
+            existing, err = _read_json_checked(registry[cid])
+            if not err and self._harvest_unknown_servers_from_data(existing, library):
+                changed = True
+        if changed:
+            _write_json(self.mcp_library_file, {"mcpServers": library})
         return cleaned
+
+    def _backup_client_config(self, cid: str, path: Path) -> None:
+        if not path.exists():
+            return
+        try:
+            shutil.copy2(path, self.mcp_backups_dir / f"client_{cid}_{_timestamp_slug()}.json")
+            client_baks = sorted(self.mcp_backups_dir.glob(f"client_{cid}_*.json"))
+            for old in client_baks[:-MAX_BACKUPS]:
+                old.unlink(missing_ok=True)
+        except OSError:
+            pass
 
     def _sync_mcp_to_other_targets(self, servers: dict[str, Any]) -> list[dict[str, Any]]:
         registry = self._mcp_client_registry()
+        library = self._load_mcp_library()
+        library_changed = False
         results: list[dict[str, Any]] = []
         for cid in self._enabled_mcp_target_ids():
             if cid == "gemini":
@@ -1168,21 +1212,19 @@ class SwitchStore:
             if existing is not None and not isinstance(existing, dict):
                 results.append({"id": cid, "ok": False, "error": f"{path.name}: expected JSON object"})
                 continue
-            if path.exists():
-                try:
-                    shutil.copy2(path, self.mcp_backups_dir / f"client_{cid}_{_timestamp_slug()}.json")
-                    client_baks = sorted(self.mcp_backups_dir.glob(f"client_{cid}_*.json"))
-                    for old in client_baks[:-MAX_BACKUPS]:
-                        old.unlink(missing_ok=True)
-                except OSError:
-                    pass
+            harvested = self._harvest_unknown_servers_from_data(existing, library)
+            if harvested:
+                library_changed = True
+            self._backup_client_config(cid, path)
             payload = dict(existing) if isinstance(existing, dict) else {}
             payload["mcpServers"] = servers
             try:
                 _write_json(path, payload)
-                results.append({"id": cid, "ok": True})
+                results.append({"id": cid, "ok": True, "harvested": harvested})
             except OSError as exc:
                 results.append({"id": cid, "ok": False, "error": str(exc)})
+        if library_changed:
+            _write_json(self.mcp_library_file, {"mcpServers": library})
         return results
 
     def _apply_mcp_servers(self, servers: dict[str, Any], profile_id: str) -> dict[str, Any]:
@@ -1385,3 +1427,20 @@ class SwitchStore:
                 active_servers = dict(active_cfg["mcpServers"])
                 del active_servers[clean_name]
                 self._write_active_mcp_servers(active_servers)
+        registry = self._mcp_client_registry()
+        for cid in self._enabled_mcp_target_ids():
+            if cid == "gemini":
+                continue
+            cpath = registry[cid]
+            cdata, cerr = _read_json_checked(cpath)
+            if not cerr and isinstance(cdata, dict) and isinstance(cdata.get("mcpServers"), dict):
+                if clean_name in cdata["mcpServers"]:
+                    self._backup_client_config(cid, cpath)
+                    updated_servers = dict(cdata["mcpServers"])
+                    del updated_servers[clean_name]
+                    payload = dict(cdata)
+                    payload["mcpServers"] = updated_servers
+                    try:
+                        _write_json(cpath, payload)
+                    except OSError:
+                        pass

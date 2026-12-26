@@ -60,6 +60,10 @@ PROFILE_TRANSLATIONS: dict[str, dict[str, str]] = {
         "tr": "Sosyal medya, içerik üretimi ve kalıcı bağlam hafızası profili.",
         "en": "Social media, content workflows, and persistent context memory profile.",
     },
+    "aws": {
+        "tr": "AWS bulut mimarisi, CDK, Serverless, IAM ve Amazon Bedrock geliştirme profili.",
+        "en": "AWS cloud architecture, CDK, Serverless, IAM, and Amazon Bedrock development profile.",
+    },
 }
 
 MCP_TRANSLATIONS: dict[str, dict[str, str]] = {
@@ -114,6 +118,10 @@ MCP_TRANSLATIONS: dict[str, dict[str, str]] = {
     "supabase": {
         "tr": "Supabase projeleri, Postgres tabloları, kimlik doğrulama (Auth), Edge Functions ve depolama yönetimi sağlar.",
         "en": "Manages Supabase projects, Postgres tables, authentication, Edge Functions, and storage.",
+    },
+    "aws-mcp": {
+        "tr": "AWS bulut kaynakları, CDK, CloudFormation, Serverless, IAM ve Bedrock işlemleri için resmi AWS Agent Toolkit MCP bağlantısı.",
+        "en": "Official AWS Agent Toolkit MCP integration for AWS cloud resources, CDK, CloudFormation, Serverless, IAM, and Bedrock.",
     },
     "brave-search": {
         "tr": "Brave Search API üzerinden güncel web ve haber araması yapar.",

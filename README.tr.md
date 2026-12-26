@@ -8,8 +8,8 @@ Agent Loadouts, AI Agent Skill ve MCP sunucu profillerini yönetmek için geliş
 
 ### Hazır Sürüm Paketi İndirin
 
-- [Agent Loadouts v1.2.0 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-tr-v1.2.0.zip)
-- [Agent Loadouts v1.2.0 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.0/agent-loadouts-en-v1.2.0.zip)
+- [Agent Loadouts v1.2.1 (Türkçe Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.1/agent-loadouts-tr-v1.2.1.zip)
+- [Agent Loadouts v1.2.1 (İngilizce Sürüm .zip)](https://github.com/YigitKw/Agent-Loadouts/releases/download/v1.2.1/agent-loadouts-en-v1.2.1.zip)
 
 ### Yapay Zeka Ajanı ile Kurulum
 
@@ -52,7 +52,7 @@ Yeni bir bilgisayarda `agent-loadouts` veya `agent-loadouts --doctor` çalışt�
 - **Sağa açılan detay bölmesi:** Kartlarda dosya adları kesilmeden tam görünür. Bir karta tıklandığında sol ızgara daralır ve sağda tam açıklama, `SKILL.md` önizlemesi veya maskeli MCP yapılandırması açılır.
 - **Geçici Profil:** Hem Skills hem MCP sol menüsünün en üstündeki sabit geçici profil alanıyla kalıcı profil dosyası oluşturmadan anlık kombinasyonları doğrudan diske uygulayabilirsiniz. Dilerseniz bu seçimi tek tıkla yeni bir kalıcı profile dönüştürebilirsiniz.
 - **Profil birleştirme ve projeye bağlama:** Skills sol menüsündeki **Birleştir** özelliğiyle iki veya daha fazla kayıtlı profili tek profilde toplayabilir, **Projeye Bağla** butonuyla global klasörü değiştirmeden seçili profili hedef proje dizinine `.agents/skills.json` (`include_only`) olarak aktarabilirsiniz.
-- **Çoklu istemci MCP eşitleme:** MCP sekmesindeki hedef istemci çubuğundan Cursor, Claude Desktop, OpenCode, Codex ve Windsurf istemcilerini seçebilirsiniz. Profil aktif edildiğinde, geçici profil uygulandığında veya yedek geri yüklendiğinde tüm seçili istemcilerin `mcpServers` alanı diğer ayarları korunarak otomatik güncellenir.
+- **Çoklu istemci MCP eşitleme:** MCP sekmesindeki hedef istemci çubuğundan Cursor, Claude Desktop, OpenCode, Codex ve Windsurf istemcilerini seçebilirsiniz. Profil aktif edildiğinde, geçici profil uygulandığında veya yedek geri yüklendiğinde tüm seçili istemcilerin `mcpServers` alanı diğer ayarları korunarak otomatik güncellenir. Hedef dosyada dışarıdan eklenmiş yeni bir MCP sunucusu (`aws-mcp` gibi) varsa ezilmeden önce otomatik olarak `library.json` kütüphanesine kurtarılır.
 - **Sürümler ve temalar:** Koyu ve Beyaz mod seçimi `localStorage` içinde saklanır. Türkçe sürümde sağ detay paneli içinde teknik terimleri kontrol etmek için bağımsız `TR | EN` geçişi yer alır. İngilizce sürüm (`--edition en` veya `agent-loadouts-en`) yalnızca İngilizce kontroller içerir.
 - **Değişikliklerin AI istemcisinde aktif olması:** Bir Skill profili değiştirdikten sonra yeni bir sohbet başlatın (`/` menüsü eski listeyi önbellekte tutuyorsa istemciyi yeniden başlatın). Bir MCP profili değiştirdikten sonra eklenen veya kaldırılan sunucuların devreye girmesi için AI istemcinizi yeniden başlatın (veya MCP panelini yenileyin).
 
@@ -86,7 +86,7 @@ Arka planda nasıl çalıştığını merak edenler için teknik özet:
 | --- | --- |
 | `switch_ui/server.py` | Yerel `ThreadingHTTPServer`, REST API uç noktaları, istek güvenlik kontrolleri ve CLI giriş noktaları. |
 | `switch_ui/store.py` | Skill, kasa (vault), MCP profil ve kütüphane dosya yönetimi, atomik JSON yazımı, yedekleme ve gizli anahtar maskeleme. |
-| `switch_ui/i18n.py` | 77 açık kaynak skill, 17 standart MCP sunucusu, 12 profil şablonu ve 8 yerleşik kategori için doğrulanmış TR/EN sözlük. Tanınmayan yeni skill paketleri `SKILL.md` `category:` alanına veya ortak ön eklerine göre otomatik kategorize edilir ve frontmatter açıklamasına düşer. |
+| `switch_ui/i18n.py` | 77 açık kaynak skill, 18 standart MCP sunucusu, 13 profil şablonu ve 8 yerleşik kategori için doğrulanmış TR/EN sözlük. Tanınmayan yeni skill paketleri `SKILL.md` `category:` alanına veya ortak ön eklerine göre otomatik kategorize edilir ve frontmatter açıklamasına düşer. |
 | `switch_ui/packs.json` | Hazır skill paketlerinin meta verileri ve resmi kurulum komutları. |
 | `switch_ui/static/index.html` | Derleme adımı gerektirmeyen, çevrimdışı çalışan tek dosya web arayüzü (saf HTML, CSS ve JS). |
 | `build_editions.py` | Tek depodan bağımsız Türkçe (`agent-loadouts-tr-v*.zip`) ve saf İngilizce (`agent-loadouts-en-v*.zip`) yayın arşivlerini üretir. |
@@ -111,7 +111,7 @@ Arka planda nasıl çalıştığını merak edenler için teknik özet:
 python -m unittest discover -v
 ```
 
-Test paketi, izole geçici ev dizinleri üzerinde 20 otomatik test çalıştırır: depo işlemleri, çeviri bütünlüğü, otomatik kategori algılama, CSRF ve DNS rebinding korumaları, gizli anahtar maskeleme, BOM dosyaları, bozuk profil dayanıklılığı, geri alma geçmişi, proje dışa aktarma, beyaz listeli paket kurulumu ve çoklu istemci MCP eşitleme.
+Test paketi, izole geçici ev dizinleri üzerinde 21 otomatik test çalıştırır: depo işlemleri, çeviri bütünlüğü, otomatik kategori algılama, dış MCP sunucu kurtarma, CSRF ve DNS rebinding korumaları, gizli anahtar maskeleme, BOM dosyaları, bozuk profil dayanıklılığı, geri alma geçmişi, proje dışa aktarma, beyaz listeli paket kurulumu ve çoklu istemci MCP eşitleme.
 
 ## Lisans
 
