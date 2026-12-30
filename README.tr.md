@@ -13,7 +13,13 @@ Agent Loadouts, AI Agent Skill ve MCP sunucu profillerini yönetmek için geliş
 
 ### Yapay Zeka Ajanı ile Kurulum
 
-Bu depoyu indirin veya klonlayın; Antigravity, Claude Code, Cursor veya Codex içinde açıp şu komutu verin:
+Yardımcı skill'i doğrudan tek komutla kurabilirsiniz:
+
+```bash
+npx skills add YigitKw/Agent-Loadouts
+```
+
+Veya bu depoyu indirip/klonlayıp Antigravity, Claude Code, Cursor ya da Codex içinde açarak şu komutu verin:
 
 > `AGENTS.md` dosyasını oku, Agent Loadouts'u bilgisayarıma kur ve `agent-loadouts --doctor` ile doğrula.
 

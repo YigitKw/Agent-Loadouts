@@ -13,7 +13,13 @@ Agent Loadouts is a local web dashboard (`127.0.0.1:8765`) for managing AI Agent
 
 ### Install with an AI Agent
 
-Download or clone this repository, open it in Antigravity, Claude Code, Cursor, or Codex, and send:
+Install the companion skill directly via `skills`:
+
+```bash
+npx skills add YigitKw/Agent-Loadouts
+```
+
+Or download/clone this repository, open it in Antigravity, Claude Code, Cursor, or Codex, and send:
 
 > Read `AGENTS.md`, install Agent Loadouts on this machine, and verify with `agent-loadouts --doctor`.
 

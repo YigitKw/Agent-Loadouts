@@ -18,7 +18,7 @@ INCLUDE_FILES = [
     "launch-switch-ui.sh",
     "test_switch_ui.py",
     "assets/logo.svg",
-    "skills/switch-ui/SKILL.md",
+    "skills/agent-loadouts/SKILL.md",
     "switch_ui/__main__.py",
     "switch_ui/i18n.py",
     "switch_ui/packs.json",
